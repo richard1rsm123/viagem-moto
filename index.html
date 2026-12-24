@@ -84,6 +84,26 @@ h3{margin:22px 2px 10px;color:var(--y);text-transform:uppercase;font-size:12px;l
 .comp .send{background:var(--y);color:#111;font-weight:800}
 .comp .hint{max-width:496px;margin:6px auto 0;color:var(--mute);font-size:11.5px;text-align:center}
 @keyframes pulse{50%{opacity:.6}}
+.comp .cam{width:42px;height:42px;border-radius:14px;font-size:19px;flex:none;background:var(--card);display:grid;place-items:center}
+.comp .in{padding-left:6px}.comp input{padding-left:4px}
+.tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;margin:0 0 12px;gap:4px}
+.tabs button{flex:1;padding:9px;border-radius:11px;font-weight:700;font-size:14px;color:var(--dim)}
+.tabs button.on{background:var(--y);color:#111}
+.chat{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:86%;padding:9px 12px;border-radius:18px;font-size:15px;line-height:1.38;white-space:pre-line;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:#1F6B24;border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
+.msg img{display:block;max-width:210px;max-height:260px;border-radius:12px;margin:-3px -5px 4px}
+.msg .tm{display:block;font-size:10.5px;color:#ffffff70;text-align:right;margin-top:2px}
+.msg.bot .tm{text-align:left;color:var(--mute)}
+.ent{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:13px;padding:8px 10px;margin:6px 0 2px;white-space:normal}
+.ent .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:none}
+.ent b{display:block;font-size:14.5px}.ent span{color:var(--dim);font-size:12px}.ent .v{margin-left:auto;font-weight:800;white-space:nowrap}
+.ma{display:flex;gap:16px;margin-top:6px}.ma button{color:var(--y);font-weight:700;font-size:13px;padding:2px 0}
+.sm{color:var(--dim);font-size:13px}
+.draft{white-space:normal}.draft .f{margin-top:7px}.draft .f span{font-size:11.5px;margin-bottom:3px}.draft .f input,.draft .f select{padding:9px 10px;font-size:15px;background:var(--card2)}
+.draft .acts{margin-top:10px}.draft .acts button{padding:11px}
+.typing{color:var(--dim);font-style:italic}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#F3F5F1;color:#111;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600;z-index:20;box-shadow:0 8px 30px #0008;max-width:92vw;display:flex;gap:10px;align-items:center}
 .toast button{color:#1F6B24;font-weight:800}
 /* sheet */
@@ -152,7 +172,7 @@ const KW=[
  ['gasolina',/\b(gasolina|abasteci\w*|combustivel|posto|etanol|alcool|diesel|gnv)\b/],
  ['sobremesa',/\b(sorvetes?|acai|doces?|bolo|chocolates?|pudim|brigadeiros?|sobremesa|picoles?|torta|milk ?shake|churros|sundae|casquinha|mousse)\b/],
  ['cerveja',/\b(cervejas?|servejas?|brejas?|chopps?|chopes?|latinha|longneck|heineken|skol|brahma|budweiser|corona|amstel|spaten|stella|itaipava|antarctica)\b/],
- ['refeicao',/\b(almoco|almocei|janta|jantar|jantei|cafe da manha|restaurante|marmita|marmitex|prato|self service|rodizio|churrasco|pf|refeicao|comida|feijoada|buffet)\b/],
+ ['refeicao',/\b(almoco|almocei|janta|jantar|jantei|cafe da manha|restaurante|marmita|marmitex|prato|self service|rodizio|churrasco|pf|refeicao|comida|alimentacao|feijoada|buffet)\b/],
  ['bebida',/\b(agua|refri|refrigerante|coca|guarana|energetico|red ?bull|monster|suco|cafe|cafezinho|capuccino|bebida|drink|caipirinha|vinho|isotonico|gatorade)\b/],
  ['lanche',/\b(lanches?|salgados?|pastel|pasteis|coxinhas?|pizza|hamburguer|burger|mc ?donalds?|mequi|bk|burger king|subway|bolachas?|biscoitos?|pao|pao de queijo|esfihas?|cachorro quente|hot ?dog|sanduiche|petiscos?|pipoca|tapioca|empada|kibe|quibe|misto)\b/],
  ['hotel',/\b(hotel|pousada|hostel|airbnb|diarias?|hospedagem|motel|camping)\b/],
@@ -275,7 +295,7 @@ const IG='<svg viewBox="0 0 24 24"><defs><linearGradient id="ig" x1="0" y1="1" x
 function render(){
  const p=P();
  $('#app').innerHTML=p?projectView(p):homeView();
- window.scrollTo(0,view.keepScroll||0);view.keepScroll=0;
+ if(p&&(view.tab||'chat')==='chat')window.scrollTo(0,document.body.scrollHeight);else window.scrollTo(0,view.keepScroll||0);view.keepScroll=0;
  if(p){const i=$('#q');i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}})}
 }
 function homeView(){
@@ -347,10 +367,13 @@ function projectView(p){
  const hist=days.length?days.map(d=>{const L=byDay[d].sort((a,b)=>(b.t||'').localeCompare(a.t||''));const tot=L.filter(e=>!e.pending).reduce((a,e)=>a+e.value,0);
   return `<div class="day"><div class="dh"><b>${dayLabel(d)}</b><span>${L.length} · ${brl(tot)}</span></div>${L.map(e=>row(e,c)).join('')}</div>`}).join('')
   :'<div class="empty">Nenhum gasto ainda.<br>Escreva ou fale embaixo, por exemplo: <b>sorvete 11</b></div>';
+ const tab=view.tab||'chat';
+ const tabs=`<div class="tabs"><button class="${tab==='chat'?'on':''}" onclick="setTab('chat')">💬 Conversa</button><button class="${tab==='painel'?'on':''}" onclick="setTab('painel')">📊 Painel</button></div>`;
+ const body=tab==='chat'?chatView(p,c):`${hero}${fuel}${bills}<h3>Categorias</h3>${gcards||'<div class="empty">As categorias aparecem conforme você anota.</div>'}<h3>Histórico</h3>${hist}`;
  return `<div class="bar"><button class="back" onclick="goHome()">‹</button><div class="tt"><b>${esc(p.name)}</b><span>${esc(sub)}</span></div><button class="more" onclick="openMore()">⋯</button></div>
- <div class="pw">${hero}${fuel}${bills}<h3>Categorias</h3>${gcards||'<div class="empty">As categorias aparecem conforme você anota.</div>'}<h3>Histórico</h3>${hist}</div>
- <div class="comp"><div class="in"><input id="q" placeholder="Ex.: sorvete 11 no pix" autocomplete="off" enterkeyhint="send"><button class="mic" id="mic" onclick="mic()">🎤</button><button class="send" onclick="send()">➤</button></div>
- <div class="hint">${p.type==='viagem'?'Gasolina: “gasolina 34,73 4,97 litros 1.935 km”':'Escreva ou fale o gasto e o valor; a categoria é automática'}</div></div>`;
+ <div class="pw">${tabs}${body}</div>
+ <div class="comp"><div class="in"><label class="cam" title="Foto da nota ou da bomba">📷<input type="file" accept="image/*" class="hide" onchange="photo(this)"></label><input id="q" placeholder="Ex.: sorvete 11 no pix" autocomplete="off" enterkeyhint="send"><button class="mic" id="mic" onclick="mic()">🎤</button><button class="send" onclick="send()">➤</button></div>
+ <div class="hint">Escreva, fale 🎤 ou mande foto 📷 da nota ou da bomba</div></div>`;
 }
 function row(e,c){
  const C=CATS[e.cat],G=GROUPS[C.g];
@@ -378,16 +401,130 @@ function toast(html,undo){
  if(undo)d.querySelector('button').onclick=()=>{undo();d.remove()};
  document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),4000);
 }
+function setTab(t){view.tab=t;render()}
+const nowT=()=>new Date().toTimeString().slice(0,5);
+function say(p,m){p.chat=p.chat||[];m.id=uid();m.t=nowT();m.d=today();p.chat.push(m);if(p.chat.length>300)p.chat=p.chat.slice(-300);return m}
+function groupLine(p,e){
+ const c=calc(p),g=CATS[e.cat].g,G=GROUPS[g],b=+(p.budget||{})[g]||0,s=c.byG[g]||0;
+ let t=b?`${G.i} ${G.n}: sobra ${brl(b-s)} de ${brl(b)}`:`${G.i} ${G.n}: ${brl(s)} gastos até agora`;
+ if(c.total)t+=`\n💰 ${c.left>=0?'Sobra geral':'Passou do orçamento'}: ${brl(Math.abs(c.left))}`;
+ if(e.cat==='gasolina'&&c.kml[e.id])t+=`\n⛽ Esse trecho: ${n1(c.kml[e.id])} km/L · média ${n1(c.avg)} km/L`;
+ return t;
+}
+function addEntry(p,r){
+ const e={id:uid(),what:r.what,cat:r.cat,value:Math.round(r.value*100)/100,pay:r.pay,date:today(),t:nowT()};
+ if(r.cat==='gasolina'){if(r.liters)e.liters=r.liters;if(r.odo)e.odo=r.odo}
+ p.entries.push(e);say(p,{from:'bot',entry:e.id,line:groupLine(p,e)});return e;
+}
+const GW=[['alimentacao',/comida|alimenta|lanche|refei|almoc|janta|cafe|bebida|cerveja|sobremesa|sorvete/],['combustivel',/gasolina|combust|abastec|posto|consumo|km\/l/],['compras',/compra/],['hospedagem',/hotel|hosped|pousada/],['transporte',/transporte|estacion|pedagio|uber/],['manutencao',/manuten|oficina|pneu|oleo/],['mercado',/mercado/],['contas',/conta/],['lazer',/lazer|cinema|show/],['saude',/saude|farmacia|remedio/]];
+function answer(p,q){
+ const t=norm(q),c=calc(p),B=p.budget||{};
+ const g=(GW.find(([,r])=>r.test(t))||[])[0];
+ if(g==='combustivel'&&/consumo|media|km/.test(t)&&c.avg)return `⛽ Consumo médio: ${n1(c.avg)} km/L\n${Math.round(c.km).toLocaleString('pt-BR')} km rodados · ${n1(c.liters)} L · ${brl(c.byG.combustivel||0)}`;
+ if(g){const G=GROUPS[g],s=c.byG[g]||0,b=+B[g]||0;
+  const subs=Object.entries(c.byC).filter(([k])=>CATS[k].g===g).map(([k,v])=>`${CATS[k].i} ${CATS[k].n}: ${brl(v)}`).join('\n');
+  return `${G.i} ${G.n}: ${brl(s)} gastos${b?`\nOrçamento ${brl(b)} · sobra ${brl(b-s)}`:''}${subs?'\n\n'+subs:''}`}
+ const lines=Object.entries(c.byG).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${GROUPS[k].i} ${GROUPS[k].n}: ${brl(v)}${+B[k]?' (sobra '+brl(+B[k]-v)+')':''}`).join('\n');
+ return `📊 Resumo\nGasto total: ${brl(c.spent)}${c.total?`\n${c.left>=0?'Sobra':'Passou'}: ${brl(Math.abs(c.left))} de ${brl(c.total)}`:''}${lines?'\n\n'+lines:''}${c.avg?`\n\n⛽ ${n1(c.avg)} km/L · ${Math.round(c.km).toLocaleString('pt-BR')} km`:''}`;
+}
+function handle(p,txt){
+ const r=parse(txt,p);
+ if(r.value==null){
+  if(/\?|quanto|total|resumo|sobra|saldo|gastei|gasto|consumo|media/.test(norm(txt))){say(p,{from:'bot',text:answer(p,txt)});return}
+  if(r.cat!=='outros'||txt.split(' ').length<=4){p.ask={what:r.what,cat:r.cat,pay:r.pay};say(p,{from:'bot',text:`Qual foi o valor de “${r.what}”?`});return}
+  say(p,{from:'bot',text:'Não achei o valor 🤔\nMe manda assim: “almoço 45” ou “gasolina 34,73 4,97 litros 1.935 km”.\nTambém pode perguntar: “quanto gastei com comida?”'});return;
+ }
+ if(p.ask&&r.cat==='outros'&&!/[a-z]{3,}/.test(norm(txt).replace(/\b(reais|real|pix|debito|credito|dinheiro|no|na|foi|deu|paguei)\b/g,''))){r.what=p.ask.what;r.cat=p.ask.cat;if(!/pix|debito|credito|dinheiro/.test(norm(txt)))r.pay=p.ask.pay}
+ p.ask=null;addEntry(p,r);
+}
 function send(){
  const i=$('#q');const txt=i.value.trim();if(!txt)return;
- const p=P();const r=parse(txt,p);
- if(r.value==null){toast('Não achei o valor. Ex.: <b>almoço 45</b>');return}
- const now=new Date();
- const e={id:uid(),what:r.what,cat:r.cat,value:Math.round(r.value*100)/100,pay:r.pay,date:today(),t:now.toTimeString().slice(0,5)};
- if(r.cat==='gasolina'){if(r.liters)e.liters=r.liters;if(r.odo)e.odo=r.odo}
- p.entries.push(e);save();view.keepScroll=window.scrollY;render();
- const C=CATS[e.cat];
- toast(`${C.i} ${esc(e.what)} → <b>${C.n}</b> · ${brl(e.value)}`,()=>{p.entries=p.entries.filter(x=>x.id!==e.id);save();render()});
+ const p=P();view.tab='chat';
+ say(p,{from:'me',text:txt});
+ for(const line of txt.split(/\n+/).map(x=>x.trim()).filter(Boolean))handle(p,line);
+ save();render();
+}
+function chatView(p,c){
+ const L=p.chat||[];
+ const hello=`<div class="msg bot">Oi! 👋 Me conta o que você gastou, do jeito que falaria pra mim:
+• <b>almoço 45</b>
+• <b>serveja 12 no pix</b>
+• <b>gasolina 34,73 4,97 litros 1.935 km</b>
+
+Pode falar no 🎤, ou mandar 📷 foto da nota ou da bomba que eu leio.
+Também pode perguntar: <b>quanto gastei com comida?</b></div>`;
+ let last='';
+ const out=L.map(m=>{let sep='';if(m.d&&m.d!==last){last=m.d;sep=`<div class="sm" style="text-align:center;margin:6px 0">${m.d===today()?'Hoje':dayLabel(m.d)}</div>`}
+  if(m.from==='me')return sep+`<div class="msg me">${m.img?`<img src="${m.img}">`:''}${esc(m.text||'')}<span class="tm">${m.t}</span></div>`;
+  if(m.entry){const e=p.entries.find(x=>x.id===m.entry);
+   if(!e)return sep+`<div class="msg bot sm">↩️ Anotação removida<span class="tm">${m.t}</span></div>`;
+   const C=CATS[e.cat],G=GROUPS[C.g];
+   const ex=e.cat==='gasolina'?[e.liters?n2(+e.liters)+' L':'',e.liters?'R$ '+(e.value/e.liters).toFixed(2).replace('.',',')+'/L':'',e.odo?(+e.odo).toLocaleString('pt-BR')+' km':''].filter(Boolean).join(' · '):'';
+   return sep+`<div class="msg bot">✅ Anotei!<div class="ent"><span class="ic" style="background:${G.c}22">${C.i}</span><div style="min-width:0"><b>${esc(e.what)}</b><span>${C.n} · ${esc(e.pay)}${ex?' · '+ex:''}</span></div><span class="v">${brl(e.value)}</span></div><span class="sm">${esc(m.line||groupLine(p,e))}</span>
+    <div class="ma"><button onclick="openEdit('${e.id}')">Editar</button><button onclick="undoE('${e.id}')">Desfazer</button></div><span class="tm">${m.t}</span></div>`}
+  if(m.draft)return sep+draftView(p,m);
+  return sep+`<div class="msg bot ${m.typing?'typing':''}">${esc(m.text)}<span class="tm">${m.t}</span></div>`;
+ }).join('');
+ return `<div class="chat">${hello}${out}</div>`;
+}
+function undoE(id){const p=P();p.entries=p.entries.filter(x=>x.id!==id);save();render()}
+function draftView(p,m){
+ const d=m.draft;
+ if(m.done){const e=p.entries.find(x=>x.id===m.done);return `<div class="msg bot sm">${e?'Salvo ✅':'Descartado'}<span class="tm">${m.t}</span></div>`}
+ const opts=Object.entries(CATS).map(([k,C])=>`<option value="${k}" ${k===d.cat?'selected':''}>${C.i} ${C.n}</option>`).join('');
+ const g=d.cat==='gasolina';
+ return `<div class="msg bot draft" id="dr_${m.id}">${esc(m.text)}
+  <label class="f"><span>Descrição</span><input data-k="what" value="${esc(d.what||'')}"></label>
+  <div class="two"><label class="f"><span>Valor (R$)</span><input data-k="value" inputmode="decimal" value="${d.value!=null?String(d.value).replace('.',','):''}" placeholder="0,00"></label>
+  <label class="f"><span>Pagamento</span><select data-k="pay">${PAYS.map(x=>`<option ${x===d.pay?'selected':''}>${x}</option>`).join('')}</select></label></div>
+  <label class="f"><span>Categoria</span><select data-k="cat" onchange="draftCat('${m.id}',this.value)">${opts}</select></label>
+  <div class="two ${g?'':'hide'}" data-fuel><label class="f"><span>Litros</span><input data-k="liters" inputmode="decimal" value="${d.liters?String(d.liters).replace('.',','):''}"></label>
+  <label class="f"><span>Km no painel</span><input data-k="odo" inputmode="decimal" value="${d.odo?String(d.odo).replace('.',','):''}" placeholder="opcional"></label></div>
+  <div class="acts"><button onclick="draftNo('${m.id}')">Descartar</button><button class="pri" onclick="draftOk('${m.id}')">✅ Salvar</button></div><span class="tm">${m.t}</span></div>`;
+}
+function draftCat(id,v){const el=$('#dr_'+id);el.querySelector('[data-fuel]').classList.toggle('hide',v!=='gasolina')}
+function draftNo(id){const p=P();const m=p.chat.find(x=>x.id===id);m.done='x';save();render()}
+function draftOk(id){
+ const p=P();const m=p.chat.find(x=>x.id===id);const el=$('#dr_'+id);const g=k=>el.querySelector(`[data-k="${k}"]`).value.trim();
+ const v=num(g('value'));if(!v){alert('Informe o valor');return}
+ const cat=g('cat');const r={what:g('what')||CATS[cat].n,cat,value:v,pay:g('pay'),liters:cat==='gasolina'?num(g('liters'))||null:null,odo:cat==='gasolina'&&g('odo')?toNum(g('odo').replace(/[^\d.,]/g,''),true):null};
+ const e=addEntry(p,r);m.done=e.id;save();render();
+}
+/* ---------- foto: leitura da nota / bomba ---------- */
+function loadImg(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
+function scaled(img,max,gray){const k=Math.min(1,max/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);const x=cv.getContext('2d');x.drawImage(img,0,0,cv.width,cv.height);
+ if(gray){const d=x.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){let y=.3*a[i]+.59*a[i+1]+.11*a[i+2];y=Math.max(0,Math.min(255,(y-128)*1.6+128));a[i]=a[i+1]=a[i+2]=y}x.putImageData(d,0,0)}return cv}
+function loadTess(){return window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function readReceipt(txt){
+ const t=norm(txt);
+ const vals=[...t.matchAll(/\d{1,3}(?:\.\d{3})+,\d{2,3}|\d+[.,]\d{2,3}/g)].map(m=>toNum(m[0])).filter(v=>v>0&&v<100000);
+ let value=null,liters=null,price=null;
+ // bomba: total = litros × preço
+ outer:for(const a of vals)for(const b of vals)for(const c of vals){if(a===b||a===c||b===c)continue;if(c>=3&&c<=12&&b>=.3&&b<=90&&Math.abs(a-b*c)<=Math.max(.06,a*.012)){value=a;liters=b;price=c;break outer}}
+ if(liters==null){const m=t.match(/(\d+[.,]\d{2,3})\s*(?:l\b|lt|lts|litros?)/)||t.match(/(?:litros?|volume|qtd|quantidade)[^\d]{0,12}(\d+[.,]\d{2,3})/);if(m)liters=toNum(m[1])}
+ if(value==null){const tm=[...t.matchAll(/(?:valor total|total a pagar|valor a pagar|total|a pagar|valor)[^\d\n]{0,18}(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2})/g)];if(tm.length)value=toNum(tm[tm.length-1][1]);else{const m2=vals.filter(v=>v!==liters);if(m2.length)value=Math.max(...m2)}}
+ const fuel=liters!=null||/gasolina|combustivel|etanol|diesel|posto|bomba|litro/.test(t);
+ let cat=fuel?'gasolina':'outros';if(!fuel){for(const [k,r] of KW){if(r.test(t)){cat=k;break}}}
+ let what=CATS[cat].n;
+ if(!fuel){const first=txt.split('\n').map(x=>x.trim()).find(x=>/[A-Za-zÀ-ú]{3}/.test(x)&&x.length>=3);if(first)what=first.replace(/[^\wÀ-ú &'.-]/g,'').trim().slice(0,32).toLowerCase().replace(/(^|\s)\S/g,z=>z.toUpperCase())||what}
+ return {value,liters,price,cat,what};
+}
+async function photo(inp){
+ const f=inp.files[0];inp.value='';if(!f)return;
+ const p=P();view.tab='chat';
+ let img;try{img=await loadImg(f)}catch(e){toast('Não consegui abrir a foto');return}
+ say(p,{from:'me',img:scaled(img,420).toDataURL('image/jpeg',.7)});
+ const wait=say(p,{from:'bot',text:'🔎 Lendo a foto…',typing:true});save();render();
+ let txt='';
+ try{await loadTess();const r=await Tesseract.recognize(scaled(img,1800,true),'por');txt=r.data.text||''}catch(e){txt=''}
+ p.chat=p.chat.filter(x=>x.id!==wait.id);
+ const r=txt?readReceipt(txt):{value:null,cat:'outros',what:''};
+ const ok=r.value!=null;
+ const msg=!txt?'Não consegui ler a foto agora (precisa de internet na primeira vez). Preenche aqui que eu anoto:':
+  ok?(r.cat==='gasolina'?`Li a foto ⛽\n${brl(r.value)}${r.liters?' · '+n2(r.liters)+' L':''}${r.price?' · R$ '+r.price.toFixed(2).replace('.',',')+'/L':''}\nConfere e salva. Se quiser, coloca o km do painel:`:`Li a nota 🧾 Total ${brl(r.value)}.\nConfere e salva:`)
+  :'Não consegui achar o valor na foto 😕 Preenche aqui:';
+ say(p,{from:'bot',text:msg,draft:{what:r.what||'',value:r.value,liters:r.liters,cat:r.cat,pay:p.pay||'Crédito'}});
+ save();render();
 }
 let rec=null;
 function mic(){

@@ -104,6 +104,13 @@ h3{margin:22px 2px 10px;color:var(--y);text-transform:uppercase;font-size:12px;l
 .draft{white-space:normal}.draft .f{margin-top:7px}.draft .f span{font-size:11.5px;margin-bottom:3px}.draft .f input,.draft .f select{padding:9px 10px;font-size:15px;background:var(--card2)}
 .draft .acts{margin-top:10px}.draft .acts button{padding:11px}
 .typing{color:var(--dim);font-style:italic}
+.fcard{max-width:100%;width:100%}
+.fcard .f span{font-size:13px;color:var(--ink);font-weight:600}
+.fcard .f input{font-size:16px!important;padding:11px 12px!important}
+.fcard details{margin-top:12px;background:var(--card2);border-radius:12px;padding:10px 12px}
+.fcard summary{font-weight:700;font-size:14px;cursor:pointer}
+.fcard details .f input{background:var(--card)!important}
+.go{width:100%;margin-top:14px;background:var(--y);color:#111;font-weight:800;font-size:16px;padding:14px;border-radius:14px}
 .btn2 span span{display:block}
 .pers{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .pers button{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600;color:var(--dim)}
@@ -396,7 +403,7 @@ function projectView(p){
  return `<div class="bar"><button class="back" onclick="goHome()">‹</button><div class="tt"><b>${esc(p.name)}</b><span>${esc(sub)}</span></div>${p.demo?'':'<button class="more" onclick="openMore()">⋯</button>'}</div>
  ${p.demo?`<div class="demobar">👀 <b>Exemplo</b> — pode testar à vontade, nada fica salvo.<button onclick="newQuick('passeio')">Criar o meu</button></div>`:''}
  <div class="pw">${tabs}${body}</div>
- <div class="comp"><div class="in"><label class="cam" title="Foto da nota ou da bomba">📷<input type="file" accept="image/*" class="hide" onchange="photo(this)"></label><input id="q" placeholder="Ex.: sorvete 11 no pix" autocomplete="off" enterkeyhint="send"><button class="mic" id="mic" onclick="mic()">🎤</button><button class="send" onclick="send()">➤</button></div>
+ <div class="comp"><div class="in"><label class="cam" title="Foto da nota ou da bomba">📷<input type="file" accept="image/*" class="hide" onchange="photo(this)"></label><input id="q" placeholder="${esc(setupPH(p))}" autocomplete="off" enterkeyhint="send"><button class="mic" id="mic" onclick="mic()">🎤</button><button class="send" onclick="send()">➤</button></div>
  <div class="hint">Escreva, fale 🎤 ou mande foto 📷 da nota ou da bomba</div></div>`;
 }
 function row(e,c){
@@ -480,50 +487,100 @@ function send(){
  const i=$('#q');const txt=i.value.trim();if(!txt)return;
  const p=P();view.tab='chat';
  say(p,{from:'me',text:txt});i.value='';
+ if(p.setup==='form'){p.chat.pop();formFill(p,txt);save();render();return}
  if(p.setup!=null&&setupAnswer(p,txt)){save();render();return}
  for(const line of txt.split(/\n+/).map(x=>x.trim()).filter(Boolean))handle(p,line);
  save();render();
 }
-const SETUP={viagem:['name','moto','days','total','split'],dia:['total','split'],passeio:['name','total']};
+const SETUP={viagem:['moto','name','days','total','split'],dia:['total','split'],passeio:['name','total']};
+// [pergunta, botões, exemplo no campo]
 const QS={
- viagem:{name:['Qual o nome da viagem?\nEx.: Serra da Canastra',['Pular','Pular tudo']],moto:['Qual a moto?\nEx.: Royal Enfield Classic 350',['Pular']],days:['Quantos dias vai durar?',['2','3','4','5','Pular']],total:['Quanto quer gastar no total?\nEx.: 1200',['Pular']],split:['Quer separar por categoria?\nEx.: “gasolina 470 comida 370 hotel 200”',['Não precisa']]},
- dia:{total:['Quanto quer gastar este mês?\nEx.: 2500',['Pular','Pular tudo']],split:['Quer separar por categoria?\nEx.: “mercado 800 contas 1500 lazer 200”',['Não precisa']]},
- passeio:{name:['Pra onde você vai?\nEx.: Shopping',['Pular','Pular tudo']],total:['Quanto quer gastar no máximo?\nEx.: 200',['Pular']]}};
+ viagem:{moto:['🏍️ Qual a sua moto? (nome e modelo)\nEx.: Royal Enfield Classic 350',[],'Ex.: Honda CB 500X'],
+  name:['🗺️ Qual o nome da viagem?\nEx.: Serra da Canastra',[],'Ex.: Serra da Canastra'],
+  days:['📅 Quantos dias vai durar a viagem?',['1','2','3','4','5','7'],'Ex.: 4'],
+  total:['💰 Qual o orçamento total da viagem?\nEx.: 1200',[],'Ex.: 1200'],
+  split:['📊 Quer separar o orçamento por categoria?\nEx.: “gasolina 470 comida 370 hotel 200”',['Não precisa'],'Ex.: gasolina 470 comida 370']},
+ dia:{total:['💰 Quanto você quer gastar por mês?\nEx.: 2500',[],'Ex.: 2500'],
+  split:['📊 Quer separar por categoria?\nEx.: “mercado 800 contas 1500 lazer 200”',['Não precisa'],'Ex.: mercado 800 contas 1500']},
+ passeio:{name:['📍 Pra onde você vai?\nEx.: Shopping',[],'Ex.: Shopping'],
+  total:['💰 Quanto quer gastar no máximo?\nEx.: 200',[],'Ex.: 200']}};
+const INTRO={
+ viagem:'Bora viajar! 🏍️\nPara começar, preencha:\n1. Nome e modelo da moto\n2. Nome da viagem\n3. Quantos dias\n4. Orçamento\n5. Separar por categoria (opcional)\n\nPode escrever ou falar no 🎤.',
+ dia:'Vamos organizar seu dia a dia 📅\nPara começar, preencha:\n1. Quanto quer gastar por mês\n2. Separar por categoria (opcional)\n\nPode escrever ou falar no 🎤.',
+ passeio:'Bora passear! 🛍️\nPara começar, preencha:\n1. Pra onde você vai\n2. Quanto quer gastar\n\nPode escrever ou falar no 🎤.'};
+const FORMF={
+ viagem:[['moto','🏍️ Nome e modelo da moto','Ex.: Royal Enfield Classic 350','text'],['name','🗺️ Nome da viagem','Ex.: Serra da Canastra','text'],['days','📅 Quantos dias','Ex.: 4','num'],['total','💰 Orçamento total (R$)','Ex.: 1200','money']],
+ dia:[['name','📅 Nome','Ex.: Janeiro 2027','text'],['total','💰 Quanto quer gastar por mês (R$)','Ex.: 2500','money']],
+ passeio:[['name','📍 Pra onde você vai','Ex.: Shopping','text'],['total','💰 Quanto quer gastar no máximo (R$)','Ex.: 200','money']]};
+const FINTRO={viagem:'Bora viajar! 🏍️\nPara começar, preencha:',dia:'Vamos organizar seu dia a dia 📅\nPara começar, preencha:',passeio:'Bora passear! 🛍️\nPara começar, preencha:'};
 function newQuick(type){
- const mes=MO[new Date().getMonth()];
- const o={id:uid(),type,name:type==='viagem'?'Minha viagem':type==='dia'?'Dia a dia · '+mes[0].toUpperCase()+mes.slice(1):'Passeio',entries:[],bills:[],chat:[],budget:{},pay:'Crédito',start:today(),created:new Date().toISOString(),setup:0};
+ const mes=MO[new Date().getMonth()],mesN=mes[0].toUpperCase()+mes.slice(1)+' '+new Date().getFullYear();
+ const o={id:uid(),type,name:type==='viagem'?'Minha viagem':type==='dia'?'Dia a dia · '+mesN:'Passeio',entries:[],bills:[],chat:[],budget:{},pay:'Crédito',start:today(),created:new Date().toISOString(),setup:'form',form:{name:type==='dia'?mesN:'',g:{}}};
  S.projects.push(o);DEMO=null;view.p=o.id;view.tab='chat';
- say(o,{from:'bot',text:{viagem:'Bora viajar! 🏍️',dia:'Vamos organizar seu dia a dia 📅',passeio:'Bora passear! 🛍️'}[type]+'\nSó umas perguntinhas rápidas. Responda escrevendo ou falando no 🎤, ou toque em “Pular”.'});
- askSetup(o);save();render();
+ say(o,{from:'bot',form:1});save();render();
 }
-function askSetup(p){const k=SETUP[p.type][p.setup];const [q,ch]=QS[p.type][k];say(p,{from:'bot',text:q,chips:ch})}
+function formView(p,m){
+ if(p.setup!=='form')return '';
+ const F=FORMF[p.type],v=p.form||{},bad=v._bad||[];
+ const fl=F.map(([k,l,ph,t])=>`<label class="f"><span>${l}</span><input id="ff_${k}" value="${esc(v[k]||'')}" placeholder="${ph}" ${t==='num'?'inputmode="numeric"':t==='money'?'inputmode="decimal"':''} oninput="formSet('${k}',this.value)" style="${bad.includes(k)?'border-color:var(--bad)':''}"></label>`).join('');
+ const gs=TYPES[p.type].groups.map(g=>`<label class="f"><span>${GROUPS[g].i} ${GROUPS[g].n}</span><input inputmode="decimal" placeholder="R$ 0" value="${esc((v.g||{})[g]||'')}" oninput="formSetG('${g}',this.value)"></label>`).join('');
+ return `<div class="msg bot draft fcard">${FINTRO[p.type]}
+  ${fl}
+  <details ${Object.values(v.g||{}).some(Boolean)?'open':''}><summary>📊 Separar por categoria <span class="sm">(opcional)</span></summary><div class="two">${gs}</div></details>
+  <button class="go" onclick="formOk()">✅ Começar</button>
+  <span class="sm" style="display:block;margin-top:8px">Dica: você também pode falar 🎤 ou escrever embaixo que eu preencho o próximo quadradinho.</span></div>`;
+}
+function formSet(k,val){const p=P();p.form[k]=val;p.form._bad=(p.form._bad||[]).filter(x=>x!==k);save()}
+function formSetG(g,val){const p=P();p.form.g=p.form.g||{};p.form.g[g]=val;save()}
+function formFill(p,txt){
+ const F=FORMF[p.type],v=p.form;const next=F.find(([k])=>!String(v[k]||'').trim());
+ if(!next){toast('Tudo preenchido! Toque em ✅ Começar');return}
+ const [k,,,t]=next;let val=txt.trim();
+ if(t!=='text'){const m=words2num(norm(val)).match(/\d[\d.,]*/);if(!m){toast('Para “'+next[1].replace(/^\S+\s/,'')+'” me manda um número 🙂');return}val=m[0]}
+ v[k]=val.replace(/^./,c=>c.toUpperCase());v._bad=(v._bad||[]).filter(x=>x!==k);
+}
+function formOk(){
+ const p=P(),F=FORMF[p.type],v=p.form;
+ const miss=F.filter(([k,,,t])=>{const x=String(v[k]||'').trim();return !x||(t!=='text'&&!toNum(x.replace(/[^\d.,]/g,''),true))}).map(([k])=>k);
+ if(miss.length){v._bad=miss;save();render();toast('Preencha: '+F.filter(([k])=>miss.includes(k)).map(f=>f[1].replace(/^\S+\s/,'').replace(/ \(R\$\)/,'')).join(', '));return}
+ for(const [k,,,t] of F){const x=String(v[k]).trim();
+  if(k==='moto')p.moto=x.slice(0,40);else if(k==='name')p.name=x.slice(0,40);else if(k==='days')p.days=parseInt(x.replace(/\D/g,''))||0;else if(k==='total')p.budget.total=toNum(x.replace(/[^\d.,]/g,''),true)}
+ for(const [g,x] of Object.entries(v.g||{})){const n=toNum(String(x).replace(/[^\d.,]/g,''),true);if(n)p.budget[g]=n}
+ p.chat=p.chat.filter(m=>!m.form);
+ say(p,{from:'bot',text:FINTRO[p.type].split('\n')[0]});
+ p.form=null;endSetup(p);save();render();
+}
+function askSetup(p){const steps=SETUP[p.type],k=steps[p.setup];const [q,ch]=QS[p.type][k];const req=steps.filter(x=>x!=='split').length;
+ say(p,{from:'bot',text:(k!=='split'?`(${p.setup+1} de ${req}) `:'')+q,chips:ch})}
+const setupPH=p=>p.setup==='form'?'Fale 🎤 ou escreva aqui':p.setup!=null&&SETUP[p.type][p.setup]?QS[p.type][SETUP[p.type][p.setup]][2]:'Ex.: sorvete 11 no pix';
 function endSetup(p){p.setup=null;const c=calc(p);
- say(p,{from:'bot',text:`Pronto! ✅${c.total?' Orçamento: '+brl(c.total)+'.':''}\nAgora é só me mandar os gastos: escreva, fale 🎤 ou mande foto 📷.\nEx.: “almoço 45” ou “gasolina 34,73 4,97 litros”`+(p.type==='dia'?'\n\nConta a pagar? Ex.: “luz 180 vence dia 10”':'')+'\n\n(Para mudar nome ou orçamento depois: botão ⋯ lá em cima)'})}
+ const resumo=[p.moto?'🏍️ '+p.moto:'',p.type!=='dia'?'🗺️ '+p.name:'',p.days?'📅 '+p.days+' dia'+(p.days>1?'s':''):'',c.total?'💰 Orçamento: '+brl(c.total):'',...Object.entries(p.budget).filter(([k])=>k!=='total').map(([k,v])=>'   '+GROUPS[k].i+' '+GROUPS[k].n+': '+brl(v))].filter(Boolean).join('\n');
+ say(p,{from:'bot',text:`Pronto! ✅\n${resumo}\n\nAgora é só me mandar os gastos: escreva, fale 🎤 ou mande foto 📷.\nEx.: “almoço 45” ou “gasolina 34,73 4,97 litros”`+(p.type==='dia'?'\n\nConta a pagar? Ex.: “luz 180 vence dia 10”':'')+'\n\n(Para mudar algo depois: botão ⋯ lá em cima)'})}
 function quick(t){$('#q').value=t;send()}
+function again(p,msg){const k=SETUP[p.type][p.setup];say(p,{from:'bot',text:msg,chips:QS[p.type][k][1]});return true}
 function setupAnswer(p,txt){
  const t=norm(txt).trim().replace(/[.!]+$/,''),k=SETUP[p.type][p.setup];
- if(/^pul(ar|a) tudo$/.test(t)){endSetup(p);return true}
- const skip=/^(pular|pula|nao|nao precisa|nao quero|nao sei|depois|n|sem|nenhum|nada)$/.test(t);
  const r=parse(txt,p);
- const looksExpense=r.value!=null&&r.cat!=='outros';
- if(!skip){
-  if(k==='name'||k==='moto'){
-   if(looksExpense){p.setup=null;say(p,{from:'bot',text:'Beleza, pulei as perguntas 👍 (dá para ajustar depois no ⋯)'});return false}
-   const v=txt.trim().replace(/^./,c=>c.toUpperCase()).slice(0,40);if(k==='name')p.name=v;else p.moto=v;
-  }else if(k==='days'){
-   const m=words2num(t).match(/\d+/);if(m)p.days=+m[0];else if(looksExpense){p.setup=null;return false}
-  }else if(k==='total'){
-   if(looksExpense){p.setup=null;say(p,{from:'bot',text:'Beleza, pulei as perguntas 👍 (dá para ajustar depois no ⋯)'});return false}
-   if(r.value!=null)p.budget.total=r.value;
-  }else if(k==='split'){
+ if(k==='moto'||k==='name'){
+  if(t.length<2)return again(p,k==='moto'?'Me fala a moto, por favor 🙂 Ex.: Royal Enfield Classic 350':'Me fala o nome da viagem 🙂 Ex.: Serra da Canastra');
+  if(r.value!=null&&r.cat!=='outros')return again(p,'Calma, já já a gente anota os gastos 😉\nPrimeiro: '+(k==='moto'?'qual a sua moto?':'qual o nome '+(p.type==='passeio'?'do passeio?':'da viagem?')));
+  const v=txt.trim().replace(/^./,c=>c.toUpperCase()).slice(0,40);if(k==='name')p.name=v;else p.moto=v;
+ }else if(k==='days'){
+  const m=words2num(t).match(/\d+/);if(!m||+m[0]<1||+m[0]>365)return again(p,'Quantos dias? Me manda só o número 🙂 Ex.: 4');
+  p.days=+m[0];
+ }else if(k==='total'){
+  const m=words2num(t).match(/\d[\d.,]*/);const v=m?toNum(m[0],true):0;
+  if(!v)return again(p,'Me manda o valor do orçamento 🙂 Ex.: 1200');
+  p.budget.total=v;
+ }else if(k==='split'){
+  if(!/^(nao|nao precisa|nao quero|n|depois|pular|sem)$/.test(t)){
    const tt=words2num(t);let found=0;
    for(const m of tt.matchAll(/([a-z][a-z ]*?)\s*(?:r\$\s*)?(\d[\d.,]*)/g)){
     const w=m[1].trim();let g=(GW.find(([,re])=>re.test(w))||[])[0];
     if(!g){for(const [c,re] of KW){if(re.test(' '+w+' ')){g=CATS[c].g;break}}}
-    if(g){p.budget[g]=(p.budget[g]||0)+toNum(m[2]);found++}
+    if(g){p.budget[g]=(p.budget[g]||0)+toNum(m[2],true);found++}
    }
-   if(!found){say(p,{from:'bot',text:'Não entendi as categorias 🤔 Tente assim: “gasolina 470 comida 370” — ou toque em “Não precisa”.',chips:['Não precisa']});return true}
-   if(!p.budget.total){}
+   if(!found)return again(p,'Não entendi as categorias 🤔 Tente assim: “gasolina 470 comida 370” — ou toque em “Não precisa”.');
   }
  }
  p.setup++;
@@ -657,6 +714,7 @@ Também pode perguntar: <b>quanto gastei com comida?</b></div>`;
    const ex=e.cat==='gasolina'?[e.liters?n2(+e.liters)+' L':'',e.liters?'R$ '+(e.value/e.liters).toFixed(2).replace('.',',')+'/L':'',e.odo?(+e.odo).toLocaleString('pt-BR')+' km':''].filter(Boolean).join(' · '):'';
    return sep+`<div class="msg bot">✅ Anotei!<div class="ent"><span class="ic" style="background:${G.c}22">${C.i}</span><div style="min-width:0"><b>${esc(e.what)}</b><span>${C.n} · ${esc(e.pay)}${ex?' · '+ex:''}</span></div><span class="v">${brl(e.value)}</span></div><span class="sm">${esc(m.line||groupLine(p,e))}</span>
     <div class="ma"><button onclick="openEdit('${e.id}')">Editar</button><button onclick="undoE('${e.id}')">Desfazer</button></div><span class="tm">${m.t}</span></div>`}
+  if(m.form)return sep+formView(p,m);
   if(m.draft)return sep+draftView(p,m);
   return sep+`<div class="msg bot ${m.typing?'typing':''}">${esc(m.text)}<span class="tm">${m.t}</span></div>`;
  }).join('');

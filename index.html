@@ -387,7 +387,7 @@ async function doAuth(){
  const b=$('#lg_go');b.disabled=true;b.textContent='Aguarde…';
  const email=idEmail(LV.via,id);
  try{
-  if(su){const j=await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password:pw,data:{name,login:em?'email':'phone'}})},false);
+  if(su){const j=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email,password:pw,data:{name,login:em?'email':'phone'}})},false);
    if(j&&j.access_token)setAuth(j);
    else{LV={mode:'login',via:LV.via,err:'',msg:'Conta criada! Enviamos um link de confirmação para '+id+'. Abra o e-mail (olhe também no spam), toque no link e depois entre aqui.'};render();return}
   }else{const j=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:pw})},false);setAuth(j)}

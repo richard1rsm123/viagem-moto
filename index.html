@@ -333,6 +333,7 @@ function trErr(e){
  if(/already registered|user_already_exists|already been registered/i.test(m))return 'Já existe uma conta com esse '+(LV.via==='email'?'e-mail':'telefone')+'. Toque em “Entrar”.';
  if(/password.*(6|characters|short)|weak_password/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';
  if(/not confirmed|email_not_confirmed/i.test(m))return 'Falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada.';
+ if(/sending.*(confirmation|email)|smtp/i.test(m))return 'Não conseguimos enviar o e-mail de confirmação agora. Tente de novo em alguns minutos.';
  if(/rate|too many|over_/i.test(m))return 'Muitas tentativas. Espere um minuto e tente de novo.';
  if(/invalid.*email|validation_failed|email_address_invalid/i.test(m))return LV.via==='email'?'Esse e-mail não parece válido.':'Esse telefone não parece válido.';
  return 'Não deu certo: '+(e.message||'erro');

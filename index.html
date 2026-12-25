@@ -54,6 +54,12 @@ button{cursor:pointer;border:0;background:none}
 .remember input{width:24px;height:24px;accent-color:#F5C518;margin:0;flex:none}
 .remember span{font-weight:700;font-size:16px;display:flex;flex-direction:column}
 .remember small{font-weight:400;font-size:13px;color:var(--dim);margin-top:2px}
+.astats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.astats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}
+.astats b{display:block;font-size:22px}.astats span{font-size:11px;color:var(--dim)}
+.acard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
+.arow{display:flex;justify-content:space-between;align-items:center}.adot{width:12px;height:12px;border-radius:50%}
+.atags{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13px;color:var(--dim)}.atags b{color:#fff}
 .lforgot{display:block;margin:14px auto 0;color:var(--dim);font-size:14px;text-decoration:underline}
 .bigbtn:disabled{opacity:.6}
 .perso{z-index:3;position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));background:#111c;color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;display:flex;gap:6px;align-items:center}
@@ -133,6 +139,11 @@ h3{margin:22px 2px 10px;color:var(--y);text-transform:uppercase;font-size:12px;l
 .ent{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:13px;padding:8px 10px;margin:6px 0 2px;white-space:normal}
 .ent .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:none}
 .ent b{display:block;font-size:14.5px}.ent span{color:var(--dim);font-size:12px}.ent .v{margin-left:auto;font-weight:800;white-space:nowrap}
+.payq{margin:10px 0 8px;padding:10px;border-radius:12px;background:#F5C51814;border:1px solid #F5C51855}
+.payq>span{display:block;font-weight:700;font-size:14px;margin-bottom:8px;color:var(--y)}
+.payq>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.payq button{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 4px;font-weight:700;font-size:14px;color:#fff}
+.payq button:active{border-color:var(--y)}
 .ma{display:flex;gap:16px;margin-top:6px}.ma button{color:var(--y);font-weight:700;font-size:13px;padding:2px 0}
 .sm{color:var(--dim);font-size:13px}
 .draft{white-space:normal}.draft .f{margin-top:7px}.draft .f span{font-size:11.5px;margin-bottom:3px}.draft .f input,.draft .f select{padding:9px 10px;font-size:15px;background:var(--card2)}
@@ -306,6 +317,39 @@ async function push(){
 const syncLabel=()=>({ok:'☁️ Salvo na nuvem'+(SYNC.at?' às '+SYNC.at:''),sync:'☁️ Salvando…',off:'⚠️ Sem internet — salvo no celular, envio depois'}[SYNC.state]||'');
 function updSync(){document.querySelectorAll('.sync').forEach(el=>el.textContent=syncLabel())}
 window.addEventListener('online',()=>{if(CLOUD&&AUTH&&localStorage.getItem(skey()+':dirty'))push()});
+/* ---------- painel do desenvolvedor ---------- */
+let ADMIN=false,ADM={list:null,err:'',loading:false};
+async function touchAndRole(){
+ if(!CLOUD||!AUTH)return;
+ try{await fresh();await api('/rest/v1/rpc/razam_touch',{method:'POST',body:'{}'})}catch(e){}
+ try{const r=await api('/rest/v1/rpc/razam_is_admin',{method:'POST',body:'{}'});const was=ADMIN;ADMIN=r===true;if(ADMIN!==was&&!view.p&&!view.ex&&!view.admin)render()}catch(e){}
+}
+async function openAdmin(){view={p:null,admin:true};ADM.loading=true;ADM.err='';render();
+ try{await fresh();ADM.list=await api('/rest/v1/rpc/razam_admin_users',{method:'POST',body:'{}'})||[]}catch(e){ADM.err=e.offline?'Sem internet.':'Não deu para carregar: '+(e.message||'erro')}
+ ADM.loading=false;if(view.admin)render();
+}
+const agoD=t=>{if(!t)return null;return Math.floor((Date.now()-new Date(t).getTime())/864e5)};
+const agoL=d=>d==null?'nunca abriu':d<=0?'hoje':d===1?'ontem':'há '+d+' dias';
+function adminView(){
+ const L=ADM.list||[];
+ const seen=u=>agoD(u.last_seen||u.last_sign_in);
+ const act=L.filter(u=>{const d=seen(u);return d!=null&&d<=7}).length;
+ const sleep=L.filter(u=>{const d=seen(u);return d==null||d>=30}).length;
+ const unconf=L.filter(u=>!u.confirmed).length;
+ const card=u=>{const d=seen(u),col=d==null?'#888':d<=7?'#3CCB9A':d<30?'#F5C518':'#FF7A6B';
+  return `<div class="acard"><div class="arow"><b>${esc(u.name||'Sem nome')}</b><span class="adot" style="background:${col}"></span></div>
+   <div class="sm">${esc(u.email||'')}</div>
+   <div class="atags"><span>🕒 Último uso: <b>${agoL(d)}</b></span><span>📅 Conta criada ${dmy((u.created_at||'').slice(0,10))}</span>
+   <span>📂 ${u.projects} controle${u.projects==1?'':'s'} · ${u.entries} gasto${u.entries==1?'':'s'}</span><span>🔁 Abriu ${u.opens}x</span>${u.confirmed?'':'<span style="color:#FF7A6B">✉️ E-mail não confirmado</span>'}</div></div>`};
+ return `<div class="bar"><button class="back" onclick="view={p:null};render()">‹</button><div class="tt"><b>🛠️ Painel do desenvolvedor</b><span>Só você vê esta tela</span></div><button class="more" onclick="openAdmin()">⟳</button></div>
+ <div class="wrap">
+  ${ADM.loading?'<div class="empty">Carregando…</div>':ADM.err?`<div class="lerr">${esc(ADM.err)}</div>`:`
+  <div class="astats"><div><b>${L.length}</b><span>Contas</span></div><div><b style="color:#3CCB9A">${act}</b><span>Ativos (7 dias)</span></div><div><b style="color:#FF7A6B">${sleep}</b><span>Sumidos (30+ dias)</span></div><div><b>${unconf}</b><span>Sem confirmar</span></div></div>
+  <div class="sm" style="margin:10px 0">🟢 usou nos últimos 7 dias · 🟡 8 a 29 dias · 🔴 30 dias ou mais</div>
+  ${L.map(card).join('')||'<div class="empty">Nenhuma conta ainda.</div>'}
+  <div class="sm" style="margin-top:14px">Você vê só nome, e-mail e uso. Os gastos de cada pessoa continuam privados.</div>`}
+ </div>`;
+}
 async function syncDown(){
  if(!CLOUD||!AUTH)return;SYNC.state='sync';updSync();
  let remote=null,ok=false;try{remote=await pull();ok=true}catch(e){if(e.status===401||e.status===400){logout(true);return}}
@@ -315,7 +359,7 @@ async function syncDown(){
  else{save();await push()}
 }
 function logout(expired){
- AUTH=null;localStorage.removeItem(KEY+':auth');sessionStorage.removeItem(KEY+':auth');view={p:null};DEMO=null;closeSheet&&closeSheet();
+ ADMIN=false;ADM.list=null;AUTH=null;localStorage.removeItem(KEY+':auth');sessionStorage.removeItem(KEY+':auth');view={p:null};DEMO=null;closeSheet&&closeSheet();
  LV={mode:'login',via:LV.via||'email',msg:expired?'Sua sessão expirou. Entre de novo.':'',err:''};render();
 }
 const PHONE_DOM='@telefone.razamporai.app';
@@ -347,7 +391,7 @@ let CONFIRMED=null;
 async function useConfirmed(){
  if(!CLOUD||!CONFIRMED)return;const c=CONFIRMED;CONFIRMED=null;
  try{const tmp={access_token:c.access_token};AUTH=tmp;const u=await api('/auth/v1/user');setAuth(Object.assign({},c,{user:u}));if(u&&u.email)localStorage.setItem(KEY+':email',u.email);
-  loadLocal();view={p:null};render();toast('✅ E-mail confirmado! Bem-vindo'+(userName()?', '+esc(userName().split(' ')[0]):'')+'!');syncDown();
+  loadLocal();view={p:null};render();toast('✅ E-mail confirmado! Bem-vindo'+(userName()?', '+esc(userName().split(' ')[0]):'')+'!');syncDown();touchAndRole();
  }catch(e){AUTH=null;LV.err='Não deu para confirmar automaticamente. Entre com seu e-mail e senha.';render()}
 }
 function loginView(){
@@ -393,7 +437,7 @@ async function doAuth(){
   }else{const j=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:pw})},false);setAuth(j)}
   LV={mode:'login',via:LV.via,err:'',msg:''};loadLocal();view={p:null};render();
   toast('👋 Olá'+(userName()?', '+esc(userName().split(' ')[0]):'')+'!');
-  syncDown();
+  syncDown();touchAndRole();
  }catch(e){fail(trErr(e))}
 }
 async function forgot(){
@@ -471,7 +515,7 @@ function parse(raw,proj){
  what=ws.join(' ').replace(/[,.\-:]+$/,'').trim();
  if(!what)what=CATS[cat].n;
  what=what.charAt(0).toUpperCase()+what.slice(1);
- return {value,liters,odo,cat,pay:pay||(proj&&proj.pay)||'Crédito',what};
+ return {value,liters,odo,cat,pay:pay||(proj&&proj.pay)||'Crédito',payGiven:!!pay,what};
 }
 
 /* ---------- cálculos ---------- */
@@ -500,6 +544,7 @@ const IG='<svg viewBox="0 0 24 24"><defs><linearGradient id="ig" x1="0" y1="1" x
 function render(){
  if(CLOUD&&!AUTH){$('#app').innerHTML=loginView();window.scrollTo(0,0);return}
  const p=P();
+ if(view.admin){$('#app').innerHTML=adminView();window.scrollTo(0,0);return}
  if(view.ex){$('#app').innerHTML=exView();window.scrollTo(0,view.keepScroll||0);view.keepScroll=0;return}
  $('#app').innerHTML=p?projectView(p):homeView();
  if(p&&(view.tab||'chat')==='chat')window.scrollTo(0,document.body.scrollHeight);else window.scrollTo(0,view.keepScroll||0);view.keepScroll=0;
@@ -523,6 +568,7 @@ function homeView(){
   </div>
   <button class="btn2" style="width:100%;margin-top:10px;display:flex;align-items:center;gap:10px" onclick="openEx()"><span style="font-size:22px">🧾</span><span><b>Extrato</b><span>Do dia, da semana, do mês ou de uma atividade</span></span></button>
   <button class="demo" onclick="openDemo()"><span style="font-size:24px">👀</span><div><b>Veja um exemplo</b><span>Entre e veja como funciona: escrever, falar, foto e perguntas</span></div><span style="margin-left:auto;font-size:22px;color:var(--y)">›</span></button>
+  ${ADMIN?`<button class="btn2" style="width:100%;margin-top:10px;display:flex;align-items:center;gap:10px;border-color:#6FB6FF66" onclick="openAdmin()"><span style="font-size:22px">🛠️</span><span><b>Painel do desenvolvedor</b><span>Contas, quem está ativo e há quantos dias não entra</span></span></button>`:''}
   <h3>Meus controles</h3>
   ${list.length?list.map(pcard).join(''):'<div class="empty">Nada criado ainda. Toque em um dos botões acima.</div>'}
   <div class="foot">
@@ -591,7 +637,7 @@ function row(e,c){
  const C=CATS[e.cat],G=GROUPS[C.g];
  const extra=e.cat==='gasolina'?[e.liters?n2(+e.liters)+' L':'',e.liters&&e.value?'R$ '+(e.value/e.liters).toFixed(2).replace('.',',')+'/L':'',e.odo?'painel '+(+e.odo).toLocaleString('pt-BR')+' km':'',c.kml[e.id]?n1(c.kml[e.id])+' km/L':''].filter(Boolean).join(' · '):'';
  const det=[C.n,e.note&&norm(e.note)!==norm(C.n)?e.note:'',extra].filter(Boolean).join(' · ');
- return `<button class="row" onclick="openEdit('${e.id}')"><span class="ic" style="background:${G.c}22">${C.i}</span><div style="min-width:0"><div class="t">${esc(e.what)}</div><div class="d"><span class="pay">${esc(e.pay)}</span>${esc(det)}</div></div><span class="v">${e.pending?'<span style="color:var(--y);font-size:13px">em aberto</span>':brl(e.value)}</span></button>`;
+ return `<button class="row" onclick="openEdit('${e.id}')"><span class="ic" style="background:${G.c}22">${C.i}</span><div style="min-width:0"><div class="t">${esc(e.what)}</div><div class="d"><span class="pay">${esc(payL(e))}</span>${esc(det)}</div></div><span class="v">${e.pending?'<span style="color:var(--y);font-size:13px">em aberto</span>':brl(e.value)}</span></button>`;
 }
 function billsView(p){
  const L=(p.bills||[]).slice().sort((a,b)=>(a.paid-b.paid)||a.due.localeCompare(b.due));
@@ -615,6 +661,8 @@ function toast(html,undo){
 }
 function setTab(t){view.tab=t;render()}
 const nowT=()=>new Date().toTimeString().slice(0,5);
+const payL=e=>e.pay||'Pagamento?';
+function setPay(id,v){const p=P();const e=p&&p.entries.find(x=>x.id===id);if(!e)return;e.pay=v;if(p.id!=='demo')save();view.keepScroll=window.scrollY;render();window.scrollTo(0,view.keepScroll||document.body.scrollHeight)}
 function say(p,m){p.chat=p.chat||[];m.id=uid();m.t=nowT();m.d=today();p.chat.push(m);if(p.chat.length>300)p.chat=p.chat.slice(-300);return m}
 function groupLine(p,e){
  const c=calc(p),g=CATS[e.cat].g,G=GROUPS[g],b=+(p.budget||{})[g]||0,s=c.byG[g]||0;
@@ -624,7 +672,7 @@ function groupLine(p,e){
  return t;
 }
 function addEntry(p,r){
- const e={id:uid(),what:r.what,cat:r.cat,value:Math.round(r.value*100)/100,pay:r.pay,date:today(),t:nowT()};
+ const e={id:uid(),what:r.what,cat:r.cat,value:Math.round(r.value*100)/100,pay:r.payGiven===false?'':r.pay,date:today(),t:nowT()};
  if(r.cat==='gasolina'){if(r.liters)e.liters=r.liters;if(r.odo)e.odo=r.odo}
  p.entries.push(e);say(p,{from:'bot',entry:e.id,line:groupLine(p,e)});return e;
 }
@@ -658,10 +706,10 @@ function handle(p,txt){
  if(r.value==null){
   if(/\bextrato\b/.test(norm(txt))){const t=norm(txt);const per=/hoje/.test(t)?'hoje':/ontem/.test(t)?'ontem':/semana/.test(t)?'semana':/mes/.test(t)?'mes':'tudo';say(p,{from:'bot',text:'🧾 Abrindo o extrato…'});setTimeout(()=>openEx(p.id,per),300);return}
   if(/\?|quanto|total|resumo|sobra|saldo|gastei|gasto|consumo|media/.test(norm(txt))){say(p,{from:'bot',text:answer(p,txt)});return}
-  if(r.cat!=='outros'||txt.split(' ').length<=4){p.ask={what:r.what,cat:r.cat,pay:r.pay};say(p,{from:'bot',text:`Qual foi o valor de “${r.what}”?`});return}
+  if(r.cat!=='outros'||txt.split(' ').length<=4){p.ask={what:r.what,cat:r.cat,pay:r.pay,payGiven:r.payGiven};say(p,{from:'bot',text:`Qual foi o valor de “${r.what}”?`});return}
   say(p,{from:'bot',text:'Não achei o valor 🤔\nMe manda assim: “almoço 45” ou “gasolina 34,73 4,97 litros 1.935 km”.\nTambém pode perguntar: “quanto gastei com comida?”'});return;
  }
- if(p.ask&&r.cat==='outros'&&!/[a-z]{3,}/.test(norm(txt).replace(/\b(reais|real|pix|debito|credito|dinheiro|no|na|foi|deu|paguei)\b/g,''))){r.what=p.ask.what;r.cat=p.ask.cat;if(!/pix|debito|credito|dinheiro/.test(norm(txt)))r.pay=p.ask.pay}
+ if(p.ask&&r.cat==='outros'&&!/[a-z]{3,}/.test(norm(txt).replace(/\b(reais|real|pix|debito|credito|dinheiro|no|na|foi|deu|paguei)\b/g,''))){r.what=p.ask.what;r.cat=p.ask.cat;if(!r.payGiven){r.pay=p.ask.pay;r.payGiven=p.ask.payGiven}}
  p.ask=null;addEntry(p,r);
 }
 function send(){
@@ -813,11 +861,11 @@ function exLines(f){
  if(!rows.length)L.push({c:'Nenhum gasto nesse período.',d:1});
  const byD={};rows.forEach(e=>(byD[e.date]=byD[e.date]||[]).push(e));
  for(const d of Object.keys(byD)){const R=byD[d];L.push({l:dayLabel(d),b:1,gap:1});
-  for(const e of R){const C=CATS[e.cat];L.push({l:C.i+' '+e.what,r:brl(e.value),sb:[e.t,C.n,e.pay,f.pid==='all'&&ps.length>1?e.pname:'',e.cat==='gasolina'&&e.liters?n2(+e.liters)+' L':''].filter(Boolean).join(' · ')})}
+  for(const e of R){const C=CATS[e.cat];L.push({l:C.i+' '+e.what,r:brl(e.value),sb:[e.t,C.n,e.pay||'Pagamento não informado',f.pid==='all'&&ps.length>1?e.pname:'',e.cat==='gasolina'&&e.liters?n2(+e.liters)+' L':''].filter(Boolean).join(' · ')})}
   L.push({l:'Total do dia',r:brl(R.reduce((s,e)=>s+e.value,0)),d:1})}
  const total=rows.reduce((s,e)=>s+e.value,0);
  if(rows.length){
-  const g={},py={};rows.forEach(e=>{const k=CATS[e.cat].g;g[k]=(g[k]||0)+e.value;py[e.pay]=(py[e.pay]||0)+e.value});
+  const g={},py={};rows.forEach(e=>{const k=CATS[e.cat].g;g[k]=(g[k]||0)+e.value;py[e.pay||'Não informado']=(py[e.pay||'Não informado']||0)+e.value});
   L.push({sep:1},{l:'POR CATEGORIA',b:1});Object.entries(g).sort((x,y)=>y[1]-x[1]).forEach(([k,v])=>L.push({l:GROUPS[k].i+' '+GROUPS[k].n,r:brl(v)}));
   L.push({sep:1},{l:'POR PAGAMENTO',b:1});Object.entries(py).sort((x,y)=>y[1]-x[1]).forEach(([k,v])=>L.push({l:k,r:brl(v)}));
  }
@@ -893,7 +941,7 @@ Também pode perguntar: <b>quanto gastei com comida?</b></div>`;
    if(!e)return sep+`<div class="msg bot sm">↩️ Anotação removida<span class="tm">${m.t}</span></div>`;
    const C=CATS[e.cat],G=GROUPS[C.g];
    const ex=e.cat==='gasolina'?[e.liters?n2(+e.liters)+' L':'',e.liters?'R$ '+(e.value/e.liters).toFixed(2).replace('.',',')+'/L':'',e.odo?(+e.odo).toLocaleString('pt-BR')+' km':''].filter(Boolean).join(' · '):'';
-   return sep+`<div class="msg bot">✅ Anotei!<div class="ent"><span class="ic" style="background:${G.c}22">${C.i}</span><div style="min-width:0"><b>${esc(e.what)}</b><span>${C.n} · ${esc(e.pay)}${ex?' · '+ex:''}</span></div><span class="v">${brl(e.value)}</span></div><span class="sm">${esc(m.line||groupLine(p,e))}</span>
+   return sep+`<div class="msg bot">✅ Anotei!<div class="ent"><span class="ic" style="background:${G.c}22">${C.i}</span><div style="min-width:0"><b>${esc(e.what)}</b><span>${C.n}${e.pay?' · '+esc(e.pay):''}${ex?' · '+ex:''}</span></div><span class="v">${brl(e.value)}</span></div>${e.pay?'':`<div class="payq"><span>Como você pagou?</span><div>${['Débito','Crédito','Pix'].map(x=>`<button onclick="setPay('${e.id}','${x}')">${x==='Pix'?'💠':'💳'} ${x}</button>`).join('')}</div></div>`}<span class="sm">${esc(m.line||groupLine(p,e))}</span>
     <div class="ma"><button onclick="openEdit('${e.id}')">Editar</button><button onclick="undoE('${e.id}')">Desfazer</button></div><span class="tm">${m.t}</span></div>`}
   if(m.form)return sep+formView(p,m);
   if(m.draft)return sep+draftView(p,m);
@@ -1027,7 +1075,7 @@ function openEdit(id,neo){
  const opts=Object.entries(CATS).map(([k,C])=>[k,C.i+' '+C.n+' ('+GROUPS[C.g].n+')']);
  sheet(`<h2>${neo?'Novo gasto':'Editar gasto'}</h2>
   ${fld('e_what','Descrição',e.what,'text','Ex.: Almoço')}
-  <div class="two">${fld('e_val','Valor (R$)',e.value?String(e.value).replace('.',','):'','text','0,00','inputmode="decimal"')}${sel('e_pay','Pagamento',PAYS.map(x=>[x,x]),e.pay)}</div>
+  <div class="two">${fld('e_val','Valor (R$)',e.value?String(e.value).replace('.',','):'','text','0,00','inputmode="decimal"')}${sel('e_pay','Pagamento',(e.pay?[]:[['','— escolha —']]).concat(PAYS.map(x=>[x,x])),e.pay)}</div>
   ${sel('e_cat','Categoria',opts,e.cat)}
   ${fld('e_note','Detalhe (opcional)',e.note||'','text','Ex.: pão de queijo e coxinha')}
   <div id="fuelF" class="${e.cat==='gasolina'?'':'hide'}"><div class="two">${fld('e_l','Litros',e.liters?String(e.liters).replace('.',','):'','text','Ex.: 4,97','inputmode="decimal"')}${fld('e_odo','Km no painel',e.odo?String(e.odo).replace('.',','):'','text','Ex.: 1935,8','inputmode="decimal"')}</div></div>
@@ -1073,7 +1121,7 @@ $('#file').onchange=ev=>{
  r.readAsDataURL(f);ev.target.value='';
 };
 render();
-if(CONFIRMED)useConfirmed();else if(CLOUD&&AUTH)syncDown();
+if(CONFIRMED)useConfirmed();else if(CLOUD&&AUTH){syncDown();touchAndRole()}
 </script>
 </body>
 </html>

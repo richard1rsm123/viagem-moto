@@ -267,7 +267,7 @@ const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/
 
 /* ---------- estado ---------- */
 /* ---------- conta / nuvem (Supabase) ---------- */
-const SUPA={url:'',key:''};
+const SUPA={url:'https://xmmnzeuhsrlgfefuqwar.supabase.co',key:'sb_publishable_rly9HG7Y5qNnHb5E_B7MPw_Ra3s2jvN'};
 const CLOUD=!!(SUPA.url&&SUPA.key&&!SUPA.url.startsWith('__'));
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(KEY+':auth')||sessionStorage.getItem(KEY+':auth'))}catch(e){}
 let REMEMBER=localStorage.getItem(KEY+':remember')!=='0';
@@ -340,6 +340,15 @@ function trErr(e){
 let LV={mode:'login',via:'email',err:'',msg:''};
 let RECOVERY=null;
 (function(){const h=location.hash;if(/type=recovery/.test(h)&&/access_token=/.test(h)){const q=new URLSearchParams(h.slice(1));RECOVERY=q.get('access_token');history.replaceState(null,'',location.pathname+location.search)}})();
+let CONFIRMED=null;
+(function(){const h=location.hash;if(/access_token=/.test(h)&&/type=(signup|magiclink|email)/.test(h)){const q=new URLSearchParams(h.slice(1));CONFIRMED={access_token:q.get('access_token'),refresh_token:q.get('refresh_token'),expires_in:+q.get('expires_in')||3600};history.replaceState(null,'',location.pathname+location.search)}
+ else if(/error_description=/.test(h)){const q=new URLSearchParams(h.slice(1));LV.err=/expired|invalid/i.test(q.get('error_description')||'')?'Esse link de confirmação expirou ou já foi usado. Tente entrar; se não der, crie a conta de novo.':'Não deu para confirmar: '+q.get('error_description');history.replaceState(null,'',location.pathname+location.search)}})();
+async function useConfirmed(){
+ if(!CLOUD||!CONFIRMED)return;const c=CONFIRMED;CONFIRMED=null;
+ try{const tmp={access_token:c.access_token};AUTH=tmp;const u=await api('/auth/v1/user');setAuth(Object.assign({},c,{user:u}));if(u&&u.email)localStorage.setItem(KEY+':email',u.email);
+  loadLocal();view={p:null};render();toast('✅ E-mail confirmado! Bem-vindo'+(userName()?', '+esc(userName().split(' ')[0]):'')+'!');syncDown();
+ }catch(e){AUTH=null;LV.err='Não deu para confirmar automaticamente. Entre com seu e-mail e senha.';render()}
+}
 function loginView(){
  const L=LV,su=L.mode==='signup',em=L.via==='email';
  if(RECOVERY)return `<div class="top" style="padding-bottom:30px"><div class="lanim"><img src="${LOGOBG}"><img class="moto" src="${MOTO}"><img class="razam" src="${RAZAM}"></div></div>
@@ -1063,7 +1072,7 @@ $('#file').onchange=ev=>{
  r.readAsDataURL(f);ev.target.value='';
 };
 render();
-if(CLOUD&&AUTH)syncDown();
+if(CONFIRMED)useConfirmed();else if(CLOUD&&AUTH)syncDown();
 </script>
 </body>
 </html>

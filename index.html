@@ -14,7 +14,8 @@
 <style>
 :root{--bg:#0F1410;--card:#1A211B;--card2:#222B23;--line:#2C362D;--ink:#F3F5F1;--dim:#A7B3A5;--mute:#6F7B6D;--y:#F7C600;--g:#1F6B24;--bad:#FF7A6B;--ok:#3CCB9A}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{overflow-x:hidden;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif}
+html,body{overflow-x:hidden;overflow-x:clip;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif}
+@supports not (overflow-x:clip){html{overflow-x:visible}body{overflow-x:visible}#app{overflow-x:hidden}}
 body{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -247,6 +248,7 @@ h3{margin:22px 2px 10px;color:var(--y);text-transform:uppercase;font-size:12px;l
 .al0{margin-top:44px;font-size:13px;font-weight:700;color:#cfe9cf;letter-spacing:.5px}
 .al1{font-size:15px;color:#cfe9cf;margin-top:4px}.al2{font-size:26px;font-weight:800;margin-top:6px}
 .alb{width:100%;margin-top:auto;margin-bottom:calc(50px + env(safe-area-inset-bottom))}.alb .two{margin-top:10px}.alb .btn2{justify-content:center;text-align:center;font-weight:700;padding:14px}
+.comp .send.review{animation:rv 1s ease-in-out infinite;box-shadow:0 0 0 0 #F7C60088}@keyframes rv{50%{box-shadow:0 0 0 8px #F7C60000;transform:scale(1.08)}}
 </style>
 </head>
 <body>
@@ -626,7 +628,6 @@ function homeView(){
   <button class="btn2 agb" onclick="openAgenda('list')"><span style="font-size:26px">⏰</span><span style="flex:1"><b>Agendamentos <i class="newtag">NOVO</i></b><span>Lembretes que tocam na hora certa</span></span><span style="color:var(--y);font-size:22px">›</span></button>
   ${(()=>{const r=nextRem();return r?`<button class="nextrem" onclick="openAgenda('list')"><small>PRÓXIMO AVISO</small><div class="rcard next" style="margin:6px 0 0;background:none;border:0;padding:0"><span class="ric">${r.icon}</span><div style="min-width:0;flex:1"><b>${esc(r.text)}</b><span>${whenL(r.at)}</span></div><div class="rleft"><b data-left="${r.at}" style="color:${r.at<Date.now()?'var(--bad)':'var(--y)'}">${r.at<Date.now()?'atrasado':leftL(r.at)}</b><span>${r.at<Date.now()?'':'faltam'}</span></div></div></button>`:''})()}
   <button class="btn2" style="width:100%;margin-top:10px;display:flex;align-items:center;gap:10px" onclick="openEx()"><span style="font-size:22px">🧾</span><span><b>Extrato</b><span>Do dia, da semana, do mês ou de uma atividade</span></span></button>
-  <button class="demo" onclick="openDemo()"><span style="font-size:24px">👀</span><div><b>Veja um exemplo</b><span>Entre e veja como funciona: escrever, falar, foto e perguntas</span></div><span style="margin-left:auto;font-size:22px;color:var(--y)">›</span></button>
   ${ADMIN?`<button class="btn2" style="width:100%;margin-top:10px;display:flex;align-items:center;gap:10px;border-color:#6FB6FF66" onclick="openAdmin()"><span style="font-size:22px">🛠️</span><span><b>Painel do desenvolvedor</b><span>Contas, quem está ativo e há quantos dias não entra</span></span></button>`:''}
   <h3>Meus controles</h3>
   ${list.length?list.map(pcard).join(''):'<div class="empty">Nada criado ainda. Toque em um dos botões acima.</div>'}
@@ -686,8 +687,8 @@ function projectView(p){
  const tab=view.tab||'chat';
  const tabs=`<div class="tabs"><button class="${tab==='chat'?'on':''}" onclick="setTab('chat')">💬 Conversa</button><button class="${tab==='painel'?'on':''}" onclick="setTab('painel')">📊 Painel</button><button onclick="openEx('${p.id}')">🧾 Extrato</button></div>`;
  const body=tab==='chat'?chatView(p,c):`${hero}${fuel}${bills}<h3>Categorias</h3>${gcards||'<div class="empty">As categorias aparecem conforme você anota.</div>'}<h3>Histórico</h3>${hist}`;
- return `<div class="bar"><button class="back" onclick="goHome()">‹</button><div class="tt"><b>${esc(p.name)}</b><span>${esc(sub)}</span></div>${p.demo?'':'<button class="more" onclick="openMore()">⋯</button>'}</div>
- ${p.demo?`<div class="demobar">👀 <b>Exemplo</b> — pode testar à vontade, nada fica salvo.<button onclick="newQuick('passeio')">Criar o meu</button></div>`:''}
+ return `<div class="bar"><button class="back" onclick="goHome()">‹</button><div class="tt"><b>${esc(p.name)}</b><span>${esc(sub)}</span></div>${p.demo?'':`<button class="more" onclick="openDemo('${p.id}')" title="Exemplo">👀</button><button class="more" onclick="openMore()">⋯</button>`}</div>
+ ${p.demo?`<div class="demobar">👀 <b>Exemplo</b> — pode testar à vontade, nada fica salvo.<button onclick="${p.back?'goHome()':`newQuick('${p.type}')`}">${p.back?'Voltar ao meu':'Criar o meu'}</button></div>`:''}
  <div class="pw">${tabs}${body}</div>
  <div class="comp"><div class="in"><label class="cam" title="Foto da nota ou da bomba">📷<input type="file" accept="image/*" class="hide" onchange="photo(this)"></label><input id="q" placeholder="${esc(setupPH(p))}" autocomplete="off" enterkeyhint="send"><button class="mic" id="mic" onclick="mic()">🎤</button><button class="send" onclick="send()">➤</button></div>
  <div class="hint">Escreva, fale 🎤 ou mande foto 📷 da nota ou da bomba</div></div>`;
@@ -709,7 +710,7 @@ function billsView(p){
 }
 
 /* ---------- ações ---------- */
-function goHome(){if(view.p==='demo')DEMO=null;view.p=null;render()}
+function goHome(){if(view.p==='demo'){const bk=DEMO&&DEMO.back;DEMO=null;view.p=bk&&S.projects.find(x=>x.id===bk)?bk:null;view.tab='chat';render();return}view.p=null;render()}
 function openP(id){view.p=id;render()}
 let toastT;
 function toast(html,undo){
@@ -937,10 +938,11 @@ function receiptImg(){
  x.textAlign='center';x.font='13px monospace';x.fillText('CRÉDITO  ·  24/12/2026',150,290);x.fillText('OBRIGADO PELA PREFERÊNCIA',150,318);
  return cv.toDataURL('image/jpeg',.8);
 }
-function openDemo(){
- const d={id:'demo',demo:true,type:'passeio',name:'Exemplo · Shopping',entries:[],bills:[],chat:[],budget:{alimentacao:100,compras:200},pay:'Crédito',start:today(),setup:null};
+function openDemo(from){
+ const src=S.projects.find(x=>x.id===from);const dia=!src||src.type==='dia';
+ const d={id:'demo',demo:true,back:from||null,type:dia?'dia':src.type,name:dia?'Exemplo · Dia a dia':'Exemplo · '+(src.type==='viagem'?'Viagem':'Passeio'),entries:[],bills:[],chat:[],budget:{alimentacao:100,compras:200},pay:'Crédito',start:today(),setup:null};
  say(d,{from:'bot',text:'Oi! 👋 Este é um exemplo. Olha como é fácil: é só mandar o gasto do jeito que você fala.\n\nPode escrever, falar no 🎤 ou mandar 📷 foto da nota ou da bomba. Também pode perguntar: “quanto gastei com comida?”'});
- for(const t of ['sorvete 11 reais','serveja 12 no pix','almoço','45','quanto gastei com comida?','camiseta 79,90 no débito']){say(d,{from:'me',text:t});handle(d,t)}
+ for(const t of ['sorvete 11 reais','serveja 12 no pix','almoço','45','quanto gastei com comida?','camiseta 79,90 no débito',...(dia?['fatura nubank 723 vence dia 10','contas a pagar']:[])]){say(d,{from:'me',text:t});handle(d,t)}
  say(d,{from:'me',img:receiptImg()});
  const r=readReceipt('RESTAURANTE SABOR\nPRATO FEITO 32,00\nREFRIGERANTE 7,50\nTOTAL R$ 39,50');
  say(d,{from:'bot',text:`Li a nota 🧾 Total ${brl(r.value)}.\nConfere e salva:`,draft:{what:r.what,value:r.value,cat:r.cat,pay:'Crédito'}});
@@ -1045,6 +1047,7 @@ function chatView(p,c){
 Pode falar no 🎤, ou mandar 📷 foto da nota ou da bomba que eu leio.
 Também pode perguntar: <b>quanto gastei com comida?</b></div>`;
  let last='';
+ const exb=!p.demo&&p.entries.length<5?`<button class="exbtn" style="margin:0 0 10px" onclick="openDemo('${p.id}')"><span style="font-size:22px">👀</span><div><b>Exemplos</b><span>Entre e veja como funciona: escrever, falar, foto, contas a pagar e perguntas</span></div><span style="margin-left:auto;color:var(--y);font-size:20px">›</span></button>`:'';
  const out=L.map(m=>{let sep='';if(m.d&&m.d!==last){last=m.d;sep=`<div class="sm" style="text-align:center;margin:6px 0">${m.d===today()?'Hoje':dayLabel(m.d)}</div>`}
   if(m.from==='me')return sep+`<div class="msg me">${m.img?`<img src="${m.img}">`:''}${esc(m.text||'')}<span class="tm">${m.t}</span></div>`;
   if(m.entry){const e=p.entries.find(x=>x.id===m.entry);
@@ -1062,7 +1065,7 @@ Também pode perguntar: <b>quanto gastei com comida?</b></div>`;
  }).join('');
  const lastM=L[L.length-1];
  const chips=lastM&&lastM.chips&&p.setup!=null?`<div class="qr">${lastM.chips.map(x=>`<button onclick="quick('${x}')">${x}</button>`).join('')}</div>`:'';
- return `<div class="chat">${L.length?'':hello}${out}${chips}</div>`;
+ return `<div class="chat">${exb}${L.length?'':hello}${out}${chips}</div>`;
 }
 function undoE(id){const p=P();p.entries=p.entries.filter(x=>x.id!==id);save();render()}
 function draftView(p,m){
@@ -1131,7 +1134,7 @@ function mic(){
  rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;
  const b=$('#mic');b.classList.add('on');
  rec.onresult=ev=>{let s='';for(const r of ev.results)s+=r[0].transcript;$('#q').value=s;if(ev.results[ev.results.length-1].isFinal){}};
- rec.onend=()=>{b.classList.remove('on');rec=null;if($('#q').value.trim())send()};
+ rec.onend=()=>{b.classList.remove('on');rec=null;const q=$('#q');if(q.value.trim()){const t=q.value.trim();q.value=t.charAt(0).toUpperCase()+t.slice(1);const sd=document.querySelector('.comp .send');if(sd)sd.classList.add('review');q.focus();q.setSelectionRange(q.value.length,q.value.length);toast('🎤 Confira o que eu entendi. Se estiver certo, toque em ➤. Se não, corrija antes.')}};
  rec.onerror=()=>{b.classList.remove('on');rec=null;toast('Não deu para ouvir. Tente de novo ou use o 🎤 do teclado')};
  try{rec.start()}catch(e){b.classList.remove('on');rec=null}
 }
@@ -1143,7 +1146,7 @@ const RWD=['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
 const WDS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 function wnum(w){if(/^\d+$/.test(w))return +w;if(w in NW)return NW[w];if(w==='meia')return 0.5;return null}
 function parseWhen(raw){
- let t=' '+norm(raw).replace(/\s+/g,' ')+' ';const now=new Date();let at=null,wk=false,daily=false,dayOff=null,dayDate=null,hh=null,mm=0;
+ let t=' '+norm(raw).replace(/[-–]/g,' ').replace(/\s+/g,' ')+' ';const now=new Date();let at=null,wk=false,daily=false,dayOff=null,dayDate=null,hh=null,mm=0;
  const cut=re=>{t=t.replace(re,' ')};
  if(/\b(todo dia|todos os dias|diariamente|toda noite|toda manha|todo santo dia)\b/.test(t)){daily=true;cut(/\b(todo dia|todos os dias|diariamente|todo santo dia)\b/g)}
  // relativo: daqui/em X min/horas
@@ -1152,7 +1155,7 @@ function parseWhen(raw){
  if(m){const n=wnum(m[1]);if(n!=null){let ms;const u=m[3]||m[2];
    if(/^h/.test(u)){ms=n*3600e3;if(m[2]==='meia')ms+=1800e3;else if(m[2]&&wnum(m[2])!=null)ms+=wnum(m[2])*60e3}
    else if(/^seg/.test(u))ms=n*1e3;else ms=n*60e3;
-   if(m[1]==='meia')ms=1800e3;at=new Date(Date.now()+ms);cut(m[0])}}
+   if(m[1]==='meia')ms=1800e3;let cm=m[0];const tail=t.slice(t.indexOf(m[0])+m[0].length);if(/^h/.test(u)&&/^\s*e meia\b/.test(tail)){ms+=1800e3;cm=m[0]+tail.match(/^\s*e meia/)[0]}at=new Date(Date.now()+ms);cut(cm)}}
  if(!at){
   if(/\bdepois de amanha\b/.test(t)){dayOff=2;cut(/\bdepois de amanha\b/)}else if(/\bamanha\b/.test(t)){dayOff=1;cut(/\bamanha\b/)}else if(/\bhoje\b/.test(t)){dayOff=0;cut(/\bhoje\b/)}
   const wm=t.match(/\b(?:na |no |nesta |neste |proxima |proximo )?(domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:-feira| feira)?\b/);
@@ -1165,7 +1168,7 @@ function parseWhen(raw){
   if(tm){const a=tm.slice(1);hh=wnum(a[0]);let rest=a.slice(1).filter(Boolean);
    for(const r of rest){if(r==='meia')mm=30;else if(/^\d+$/.test(r))mm=+r;else if(/tarde|noite/.test(r)&&hh<12)hh+=12;else if(/manha|madrugada/.test(r)&&hh===12)hh=0}
    cut(tm[0])}
-  else if(/\bmeio dia\b/.test(t)){hh=12;cut(/\bmeio dia\b/)}else if(/\bmeia noite\b/.test(t)){hh=0;cut(/\bmeia noite\b/)}
+  else if(/\bmeio dia\b/.test(t)){hh=12;if(/\bmeio dia e meia\b/.test(t))mm=30;cut(/\b(?:ao |as |a )?meio dia( e meia)?\b/)}else if(/\bmeia noite\b/.test(t)){hh=0;if(/\bmeia noite e meia\b/.test(t))mm=30;cut(/\b(?:a |as )?meia noite( e meia)?\b/)}
   else if(/\bde manha\b/.test(t)){hh=9;cut(/\bde manha\b/)}else if(/\ba tarde\b/.test(t)){hh=15;cut(/\ba tarde\b/)}else if(/\ba noite\b/.test(t)){hh=20;cut(/\ba noite\b/)}
   if(hh!=null||dayOff!=null||dayDate){
    if(hh==null)hh=9;
@@ -1178,8 +1181,8 @@ function parseWhen(raw){
  }
  if(daily&&!at)at=null;
  // texto
- let txt=' '+raw+' ';
- const TXR=[/\b(me )?(lembr[ae]r?|lembra|avis[ae]r?|avisa)( de| que| pra| para)?\b/gi,/\blembrete( de| para| pra)?\b/gi,/\b(daqui|dentro de)( a)?\s+\S+(\s+e\s+\S+)?\s*(minutos?|mins?|horas?|hrs?|segundos?|h)\b/gi,/\bem\s+(\d+|\S+)\s+(minutos?|horas?)\b/gi,/\b(todo dia|todos os dias|diariamente|todo santo dia)\b/gi,/\b(depois de amanh[aã]|amanh[aã]|hoje)\b/gi,/\b(n[ao]s? |nest[ae] |pr[oó]xim[ao] )?(domingo|segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado)(-feira| feira)?\b/gi,/\bdia\s+\d{1,2}(\s*\/\s*\d{1,2})?\b/gi,/\b([àa]s?|ao|pelas?|por volta das?)\s+(\d{1,2}([:h]\d{2})?|uma|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze)(\s*(h|hs|horas?)\b)?(\s+e\s+(meia|\d{1,2}))?(\s+da\s+(manh[aã]|tarde|noite|madrugada))?/gi,/\b\d{1,2}\s*([:h]\s*\d{2}|h|hs|horas)\b(\s+da\s+(manh[aã]|tarde|noite|madrugada))?/gi,/\b(meio dia|meia noite|de manh[aã]|[àa] tarde|[àa] noite)\b/gi];
+ let txt=' '+raw.replace(/\b(mei[oa])\s*[-–]\s*(dia|noite)\b/gi,'$1 $2').replace(/\s*[-–]\s*feira\b/gi,' feira')+' ';
+ const TXR=[/\b(me )?(lembr[ae]r?|lembra|avis[ae]r?|avisa)( de| que| pra| para)?\b/gi,/\blembrete( de| para| pra)?\b/gi,/\b(daqui|dentro de)( a)?\s+\S+(\s+e\s+\S+)?\s*(minutos?|mins?|horas?|hrs?|segundos?|h)(\s+e\s+meia)?\b/gi,/\bem\s+(\d+|\S+)\s+(minutos?|horas?)\b/gi,/\b(todo dia|todos os dias|diariamente|todo santo dia)\b/gi,/\b(depois de amanh[aã]|amanh[aã]|hoje)\b/gi,/\b(n[ao]s? |nest[ae] |pr[oó]xim[ao] )?(domingo|segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado)(-feira| feira)?\b/gi,/\bdia\s+\d{1,2}(\s*\/\s*\d{1,2})?\b/gi,/\b([àa]s?|ao|pelas?|por volta das?)\s+(\d{1,2}([:h]\d{2})?|uma|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze)(\s*(h|hs|horas?)\b)?(\s+e\s+(meia|\d{1,2}))?(\s+da\s+(manh[aã]|tarde|noite|madrugada))?/gi,/\b\d{1,2}\s*([:h]\s*\d{2}|h|hs|horas)\b(\s+da\s+(manh[aã]|tarde|noite|madrugada))?/gi,/\b(ao |[àa]s? )?(meio dia|meia noite)( e meia)?\b/gi,/\b(de manh[aã]|[àa] tarde|[àa] noite)\b/gi];
  const UB='(?:(?<![\\p{L}\\d])(?=[\\p{L}\\d])|(?<=[\\p{L}\\d])(?![\\p{L}\\d]))';
  for(const r of TXR)txt=txt.replace(new RegExp(r.source.split('\\b').join(UB),'giu'),' ');
  txt=txt.replace(/\s+/g,' ').trim().replace(/^(de|que|pra|para|a|o|e)\s+/i,'').replace(/\s+(de|que|pra|para|a|o|e|as|às)$/i,'').replace(/[,.\-:!]+$/,'').trim();
@@ -1234,7 +1237,8 @@ function agendaList(){
  const g={late:[],hoje:[],amanha:[],depois:[]};open.forEach(r=>{const d=iso(new Date(r.at));if(r.at<Date.now())g.late.push(r);else if(d===t)g.hoje.push(r);else if(d===tm)g.amanha.push(r);else g.depois.push(r)});
  const nx=open.find(r=>r.at>=Date.now());const hojeN=g.hoje.length+g.late.length;
   const sec=(k,n)=>g[k].length?`<h3>${n}</h3>${g[k].map((r,i)=>remCard(r,r===nx)).join('')}`:'';
- return `<div class="hero"><small>Hoje</small><div class="big">${hojeN} lembrete${hojeN===1?'':'s'}</div><div class="line">${nx?'Próximo daqui '+leftL(nx.at):'Nenhum aviso marcado'}</div></div>
+ const upN=open.filter(r=>r.at>=Date.now()||r.daily).length;
+ return `<div class="hero"><small>Lembretes marcados</small><div class="big">${upN} lembrete${upN===1?'':'s'}</div><div class="line">${nx?'Próximo: '+esc(nx.text)+' · daqui '+leftL(nx.at):'Nenhum aviso marcado'}</div></div>
   ${pushCard()}
   <button class="exbtn" onclick="openAgEx()"><span style="font-size:22px">👀</span><div><b>Exemplos</b><span>Entre e veja como funciona: falar, escolher o aviso e o alarme</span></div><span style="margin-left:auto;color:var(--y);font-size:20px">›</span></button>
   ${sec('late','⚠️ Atrasados')}${sec('hoje','Hoje')}${sec('amanha','Amanhã')}${sec('depois','Próximos')}

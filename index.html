@@ -203,7 +203,7 @@ h3{margin:22px 2px 10px;color:var(--y);text-transform:uppercase;font-size:12px;l
 .menu button{display:block;width:100%;text-align:left;padding:14px;border-radius:14px;background:var(--card);margin-top:8px;font-weight:600}
 .menu button.red{color:var(--bad)}
 
-.agb{width:100%;margin-top:10px;display:flex;align-items:center;gap:10px;border:1.5px solid var(--y)!important;text-align:left}
+.agb,.mkb{width:100%;margin-top:10px;display:flex;align-items:center;gap:10px;border:1.5px solid var(--y)!important;text-align:left}
 .newtag{font-style:normal;font-size:10px;font-weight:800;background:var(--y);color:#111;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
 .nextrem{width:100%;margin-top:10px;text-align:left;background:#F7C60010;border:1px solid #F7C60055;border-radius:18px;padding:12px 14px;display:block;color:inherit}
 .nextrem small{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--y)}
@@ -249,6 +249,22 @@ h3{margin:22px 2px 10px;color:var(--y);text-transform:uppercase;font-size:12px;l
 .al1{font-size:15px;color:#cfe9cf;margin-top:4px}.al2{font-size:26px;font-weight:800;margin-top:6px}
 .alb{width:100%;margin-top:auto;margin-bottom:calc(50px + env(safe-area-inset-bottom))}.alb .two{margin-top:10px}.alb .btn2{justify-content:center;text-align:center;font-weight:700;padding:14px}
 .comp .send.review{animation:rv 1s ease-in-out infinite;box-shadow:0 0 0 0 #F7C60088}@keyframes rv{50%{box-shadow:0 0 0 8px #F7C60000;transform:scale(1.08)}}
+.lnk{background:none;color:var(--y);font-weight:700;font-size:14px;padding:8px 0}
+.mkh{font-size:12px;letter-spacing:1.2px;color:var(--y);margin:16px 0 4px;text-transform:uppercase}
+.mkit{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.mkck{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-weight:900;font-size:16px;color:#0F1410}
+.mkck.on{background:var(--ok);border-color:var(--ok)}
+.mkn{flex:1;font-size:16px;cursor:pointer}.mkn small{color:var(--dim);font-size:13px}
+.mkit.done .mkn{text-decoration:line-through;color:var(--mute)}
+.mkq{font-size:11.5px;color:var(--dim);white-space:nowrap}
+.mkx{color:var(--mute);font-size:14px;padding:4px 6px}
+.mkadd{width:100%;display:flex;align-items:center;gap:10px;border:2px dashed var(--y);color:var(--y);border-radius:14px;padding:11px 14px;font-weight:800;font-size:16px;margin:12px 0;background:none}
+.mkadd i{font-style:normal;width:28px;height:28px;border-radius:8px;background:var(--y);color:#111;display:grid;place-items:center;font-size:20px}
+.mkprog{height:10px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:8px}.mkprog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.mkin{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 12px}
+.mkin input{flex:1;background:none;border:0;color:var(--ink);font-size:16px;padding:8px 0;outline:none}
+.mkphoto{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.mkphoto img{width:56px;height:56px;object-fit:cover;border-radius:10px}.mkphoto b{display:block}.mkphoto span{font-size:12.5px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -604,6 +620,7 @@ function render(){
  const p=P();
  if(view.admin){$('#app').innerHTML=adminView();window.scrollTo(0,0);return}
  if(view.agenda){$('#app').innerHTML=agendaView();if(!view.agex&&(view.atab||'list')==='chat')window.scrollTo(0,document.body.scrollHeight);else window.scrollTo(0,view.keepScroll||0);view.keepScroll=0;const i=$('#q');if(i)i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});return}
+ if(view.mkt&&!view.ex){$('#app').innerHTML=mercadoView();window.scrollTo(0,view.keepScroll||0);view.keepScroll=0;const i=$('#q');if(i)i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});return}
  if(view.ex){$('#app').innerHTML=exView();window.scrollTo(0,view.keepScroll||0);view.keepScroll=0;return}
  $('#app').innerHTML=p?projectView(p):homeView();
  if(p&&(view.tab||'chat')==='chat')window.scrollTo(0,document.body.scrollHeight);else window.scrollTo(0,view.keepScroll||0);view.keepScroll=0;
@@ -625,6 +642,8 @@ function homeView(){
    <button class="btn2" onclick="newQuick('dia')"><b>📅 + Dia a Dia</b><span>Gastos e contas a pagar</span></button>
    <button class="btn2" onclick="newQuick('passeio')"><b>🛍️ + Passeio</b><span>Shopping, rolê curto</span></button>
   </div>
+  <button class="btn2 mkb" onclick="openMercado()"><span style="font-size:26px">🛒</span><span style="flex:1"><b>Mercado <i class="newtag">NOVO</i></b><span>Lista de compras, quanto gastou e extrato</span></span><span style="color:var(--y);font-size:22px">›</span></button>
+  ${(()=>{const L=(S.mkt&&S.mkt.list||[]).filter(x=>!x.done);return L.length?`<button class="nextrem" onclick="openMercado()"><small>🛒 LISTA DO MERCADO</small><div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><b>${L.length} ${L.length===1?'item':'itens'} para comprar</b><span class="sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(L.slice(0,3).map(x=>x.n.toLowerCase()).join(', '))}${L.length>3?'…':''}</span></div></button>`:''})()}
   <button class="btn2 agb" onclick="openAgenda('list')"><span style="font-size:26px">⏰</span><span style="flex:1"><b>Agendamentos <i class="newtag">NOVO</i></b><span>Lembretes que tocam na hora certa</span></span><span style="color:var(--y);font-size:22px">›</span></button>
   ${(()=>{const r=nextRem();return r?`<button class="nextrem" onclick="openAgenda('list')"><small>PRÓXIMO AVISO</small><div class="rcard next" style="margin:6px 0 0;background:none;border:0;padding:0"><span class="ric">${r.icon}</span><div style="min-width:0;flex:1"><b>${esc(r.text)}</b><span>${whenL(r.at)}</span></div><div class="rleft"><b data-left="${r.at}" style="color:${r.at<Date.now()?'var(--bad)':'var(--y)'}">${r.at<Date.now()?'atrasado':leftL(r.at)}</b><span>${r.at<Date.now()?'':'faltam'}</span></div></div></button>`:''})()}
   <button class="btn2" style="width:100%;margin-top:10px;display:flex;align-items:center;gap:10px" onclick="openEx()"><span style="font-size:22px">🧾</span><span><b>Extrato</b><span>Do dia, da semana, do mês ou de uma atividade</span></span></button>
@@ -824,6 +843,7 @@ function handle(p,txt){
 }
 function send(){
  if(view.agenda){remSend();return}
+ if(view.mkt){mkSend();return}
  const i=$('#q');const txt=i.value.trim();if(!txt)return;
  const p=P();view.tab='chat';
  say(p,{from:'me',text:txt});i.value='';
@@ -951,8 +971,8 @@ function openDemo(from){
 }
 /* ---------- extrato ---------- */
 const allP=()=>[...S.projects,...(DEMO?[DEMO]:[])];
-function openEx(pid,per){view.ex={pid:pid||'all',per:per||(pid?'tudo':'semana'),from:'',to:'',back:view.p};view.keepScroll=0;render()}
-function exBack(){const b=view.ex.back;view.ex=null;view.p=b||null;render()}
+function openEx(pid,per,o){view.ex=Object.assign({pid:pid||'all',per:per||(pid?'tudo':'semana'),from:'',to:'',back:view.p,mkBack:view.mkt?(view.mtab==='shop'?'lista':view.mtab||'lista'):null,mkdemoBack:view.mkdemo?1:0},o||{});view.keepScroll=0;render()}
+function exBack(){const b=view.ex.back,mb=view.ex.mkBack,md=view.ex.mkdemoBack;view.ex=null;if(mb){view={p:null,mkt:true,mkdemo:!!md,mtab:mb};render();return}view.p=b||null;render()}
 function exRange(f){const t=today(),d=new Date(t+'T12:00');
  if(f.per==='hoje')return [t,t];
  if(f.per==='ontem'){d.setDate(d.getDate()-1);const y=iso(d);return [y,y]}
@@ -963,47 +983,49 @@ function exRange(f){const t=today(),d=new Date(t+'T12:00');
 }
 const dmyy=d=>{const x=new Date(d+'T12:00');return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+x.getFullYear()};
 function exLines(f){
- const ps=f.pid==='all'?allP().filter(p=>!p.demo||view.ex.back==='demo'):allP().filter(p=>p.id===f.pid);
+ const ps=f.mkdemo&&DEMO?[DEMO]:f.pid==='all'?allP().filter(p=>!p.demo||view.ex.back==='demo'):allP().filter(p=>p.id===f.pid);
  const [a,b]=exRange(f);
- const rows=[];for(const p of ps)for(const e of p.entries)if(!e.pending&&(!a||e.date>=a)&&(!b||e.date<=b))rows.push(Object.assign({pname:p.name},e));
+ let rows=[];for(const p of ps)for(const e of p.entries)if(!e.pending&&(!f.mk||e.cat==='mercado')&&(!a||e.date>=a)&&(!b||e.date<=b))rows.push(Object.assign({pname:p.name},e));
  rows.sort((x,y)=>(x.date+(x.t||'')).localeCompare(y.date+(y.t||'')));
- const per={hoje:'Hoje',ontem:'Ontem',semana:'Esta semana',mes:'Este mês',tudo:'Todo o período',datas:'Período escolhido'}[f.per];
+ if(f.per==='ultima'){rows=f.only?rows.filter(e=>e.id===f.only):rows.slice(-1)}
+ const per={hoje:'Hoje',ontem:'Ontem',semana:'Esta semana',mes:'Este mês',tudo:'Todo o período',datas:'Período escolhido',ultima:f.only?'Compra':'Última compra'}[f.per];
  const span=a||b?(a===b?dmyy(a):(a?dmyy(a):'início')+' a '+(b?dmyy(b):'hoje')):(rows.length?dmyy(rows[0].date)+' a '+dmyy(rows[rows.length-1].date):'');
- const L=[{logo:1},{c:'EXTRATO DE GASTOS',b:1,s:17},{c:ps.length===1?ps[0].name:'Todas as atividades'},{c:per+(span?' · '+span:''),d:1},{sep:1}];
+ const L=[{logo:1},{c:f.mk?'EXTRATO DO MERCADO':'EXTRATO DE GASTOS',b:1,s:17},{c:f.mk?'🛒 Mercado':ps.length===1?ps[0].name:'Todas as atividades'},{c:per+(span?' · '+span:''),d:1},{sep:1}];
  if(!rows.length)L.push({c:'Nenhum gasto nesse período.',d:1});
  const byD={};rows.forEach(e=>(byD[e.date]=byD[e.date]||[]).push(e));
  for(const d of Object.keys(byD)){const R=byD[d];L.push({l:dayLabel(d),b:1,gap:1});
-  for(const e of R){const C=CATS[e.cat];L.push({l:C.i+' '+e.what,r:brl(e.value),sb:[e.t,C.n,e.pay||'Pagamento não informado',f.pid==='all'&&ps.length>1?e.pname:'',e.cat==='gasolina'&&e.liters?n2(+e.liters)+' L':''].filter(Boolean).join(' · ')})}
+  for(const e of R){const C=CATS[e.cat];L.push({l:C.i+' '+e.what,r:brl(e.value),sb:[e.t,C.n,e.pay||'Pagamento não informado',f.pid==='all'&&ps.length>1?e.pname:'',e.cat==='gasolina'&&e.liters?n2(+e.liters)+' L':''].filter(Boolean).join(' · ')});if(f.mk&&e.items&&e.items.length)L.push({l:e.items.map(n=>'• '+n).join('   '),d:1,s:12})}
   L.push({l:'Total do dia',r:brl(R.reduce((s,e)=>s+e.value,0)),d:1})}
  const total=rows.reduce((s,e)=>s+e.value,0);
  if(rows.length){
   const g={},py={};rows.forEach(e=>{const k=CATS[e.cat].g;g[k]=(g[k]||0)+e.value;py[e.pay||'Não informado']=(py[e.pay||'Não informado']||0)+e.value});
-  L.push({sep:1},{l:'POR CATEGORIA',b:1});Object.entries(g).sort((x,y)=>y[1]-x[1]).forEach(([k,v])=>L.push({l:GROUPS[k].i+' '+GROUPS[k].n,r:brl(v)}));
+  if(!f.mk)L.push({sep:1},{l:'POR CATEGORIA',b:1});if(!f.mk)Object.entries(g).sort((x,y)=>y[1]-x[1]).forEach(([k,v])=>L.push({l:GROUPS[k].i+' '+GROUPS[k].n,r:brl(v)}));
   L.push({sep:1},{l:'POR PAGAMENTO',b:1});Object.entries(py).sort((x,y)=>y[1]-x[1]).forEach(([k,v])=>L.push({l:k,r:brl(v)}));
  }
- L.push({sep:1},{l:'TOTAL',r:brl(total),b:1,s:19},{l:rows.length+' lançamento'+(rows.length===1?'':'s'),d:1});
+ L.push({sep:1},{l:'TOTAL',r:brl(total),b:1,s:19},{l:f.mk?rows.length+(rows.length===1?' ida':' idas')+' ao mercado'+(rows.length>1?' · média '+brl(total/rows.length):''):rows.length+' lançamento'+(rows.length===1?'':'s'),d:1});
  if(ps.length===1&&f.per==='tudo'){const c=calc(ps[0]);if(c.total)L.push({l:'Orçamento',r:brl(c.total),d:1},{l:c.left>=0?'Sobra':'Passou',r:brl(Math.abs(c.left)),b:1});if(c.avg)L.push({l:'Consumo médio',r:n1(c.avg)+' km/L',d:1})}
  const now=new Date();
- L.push({sep:1},{c:'Razam por aí',b:1,s:16,brand:1},{c:'razamporai.app',d:1},{c:'Criado por Richard Razam · @richardrazam',d:1,s:12},{c:'Emitido em '+dmyy(today())+' às '+now.toTimeString().slice(0,5),d:1,s:12});
+ L.push({sep:1},{c:'razamporai.app',b:1,s:16,brand:1},{c:'Emitido em '+dmyy(today())+' às '+now.toTimeString().slice(0,5),d:1,s:12,gap:1},{c:'Criado por Richard Razam',d:1,s:10,gap:1});
  return {L,rows,total};
 }
 function exView(){
  const f=view.ex,ps=allP().filter(p=>!p.demo||f.back==='demo');
  const {L}=exLines(f);
- const P2=[['hoje','Hoje'],['ontem','Ontem'],['semana','Semana'],['mes','Mês'],['tudo','Tudo'],['datas','📅 Escolher datas']];
+ const P2=f.mk?[['ultima','Última compra'],['semana','Semana'],['mes','Mês'],['datas','📅 Datas']]:[['hoje','Hoje'],['ontem','Ontem'],['semana','Semana'],['mes','Mês'],['tudo','Tudo'],['datas','📅 Escolher datas']];
+ const {rows:RW}=exLines(f),pic=f.mk&&f.per==='ultima'&&RW.length&&RW[0].img?RW[0].img:null;
  const html=L.map(x=>{
   if(x.logo)return `<img class="lg" src="${LOGO}">`;
   if(x.sep)return '<div class="sep"></div>';
   const st=`${x.s?'font-size:'+x.s+'px;':''}${x.brand?'color:#1F6B24;':''}${x.gap?'margin-top:8px;':''}`;
   if(x.c)return `<div class="c ${x.b?'bd':''} ${x.d?'dm':''}" style="${st}">${esc(x.c)}</div>`;
   return `<div class="rl ${x.b?'bd':''} ${x.d?'dm':''}" style="${st}"><span class="l">${esc(x.l)}${x.sb?`<span class="sb">${esc(x.sb)}</span>`:''}</span>${x.r?`<span class="r">${esc(x.r)}</span>`:''}</div>`}).join('');
- return `<div class="bar"><button class="back" onclick="exBack()">‹</button><div class="tt"><b>🧾 Extrato</b><span>Escolha a atividade e o período</span></div></div>
+ return `<div class="bar"><button class="back" onclick="exBack()">‹</button><div class="tt"><b>${f.mk?'🛒 Extrato do mercado':'🧾 Extrato'}</b><span>${f.mk?'Última compra, semana, mês ou datas':'Escolha a atividade e o período'}</span></div></div>
  <div class="pw" style="padding-bottom:40px">
-  <label class="f" style="margin-top:0"><span>Atividade</span><select onchange="view.ex.pid=this.value;render()"><option value="all">Todas as atividades</option>${ps.map(p=>`<option value="${p.id}" ${p.id===f.pid?'selected':''}>${TYPES[p.type].i} ${esc(p.name)}</option>`).join('')}</select></label>
-  <div class="pers">${P2.map(([k,t])=>`<button class="${f.per===k?'on':''}" onclick="view.ex.per='${k}';render()">${t}</button>`).join('')}</div>
+  ${f.mk?'':`<label class="f" style="margin-top:0"><span>Atividade</span><select onchange="view.ex.pid=this.value;render()"><option value="all">Todas as atividades</option>${ps.map(p=>`<option value="${p.id}" ${p.id===f.pid?'selected':''}>${TYPES[p.type].i} ${esc(p.name)}</option>`).join('')}</select></label>`}
+  <div class="pers">${P2.map(([k,t])=>`<button class="${f.per===k?'on':''}" onclick="view.ex.per='${k}';view.ex.only=null;render()">${t}</button>`).join('')}</div>
   ${f.per==='datas'?`<div class="two"><label class="f"><span>De</span><input type="date" value="${f.from}" onchange="view.ex.from=this.value;render()"></label><label class="f"><span>Até</span><input type="date" value="${f.to}" onchange="view.ex.to=this.value;render()"></label></div>`:''}
   <div class="rc" id="rc">${html}</div>
-  <div class="exacts"><button class="pri" onclick="exShare()">📤 Compartilhar</button><button onclick="window.print()">🖨️ Salvar PDF</button></div>
+  <div class="exacts"><button class="pri" onclick="exShare()">📤 Compartilhar</button><button onclick="window.print()">🖨️ Salvar PDF</button></div>${pic?`<button class="btn2" style="width:100%;margin-top:8px" onclick="sheet('<img src=&quot;'+'${pic}'+'&quot; style=&quot;width:100%;border-radius:12px&quot;>')">📷 Ver a foto da nota</button>`:''}
  </div>`;
 }
 const LOGOIMG=new Image();LOGOIMG.src=LOGO;
@@ -1374,6 +1396,149 @@ function notifHelp(){const st=pushState();
   ${st==='nocloud'?'<p class="s">Entre na sua conta para receber os avisos.</p>':''}
   <div class="acts"><button class="pri" onclick="closeSheet()">Entendi</button></div>`)}
 
+/* ---------- mercado ---------- */
+let MKDEMO=null;
+function openMkEx(){view={p:null,mkt:true,mkex:true,mtab:view.mtab||'lista'};render();window.scrollTo(0,0)}
+function mkExView(){
+ const step=(n,t,d,body)=>`<div class="exstep"><div class="exnum">${n}</div><div class="extt"><b>${t}</b><span>${d}</span></div></div><div class="exbox">${body}</div>`;
+ const row=(ic,n,q,done,when)=>`<div class="mkit ${done?'done':''}" style="cursor:default"><span class="mkck ${done?'on':''}">${done?'✓':''}</span><span class="mkn">${ic} ${n}${q?` <small>(${q})</small>`:''}</span>${when?`<span class="mkq">${when}</span>`:''}</div>`;
+ return `<div class="bar"><button class="back" onclick="openMercado(view.mtab)">‹</button><div class="tt"><b>👀 Exemplos</b><span>Como funciona o Mercado</span></div></div>
+ <div class="wrap exwrap">
+ ${step(1,'Monte a lista durante o dia','Lembrou de algo? Fale 🎤 ou escreva. Pode mandar vários de uma vez.',`
+  <div class="msg me" style="margin-left:auto">🎤 banana</div>
+  <div class="msg me" style="margin-left:auto">🎤 arroz 5 kg, 2 leites e café</div>
+  <div style="margin-top:8px">${row('🍌','Banana','',0,'hoje 09:12')}${row('🍚','Arroz 5 kg','',0,'hoje 12:40')}${row('🥛','Leite','2',0,'hoje 12:40')}${row('☕','Café','',0,'hoje 12:40')}</div>`)}
+ ${step(2,'Adicione quando quiser','Antes, durante ou depois do mercado: é só tocar em + Adicionar.',`
+  <div class="mkadd" style="margin:0 0 10px;cursor:default"><i>+</i>Adicionar produto</div>
+  <div class="sm" style="font-weight:700;color:var(--ink);margin-bottom:6px">Mais usados — um toque e vai pra lista</div>
+  <div class="pers" style="margin:0"><button class="on">✓ 🍞 Pão</button><button>+ 🥚 Ovos</button><button>+ 🧀 Queijo</button><button>+ 🍅 Tomate</button></div>`)}
+ ${step(3,'No mercado, vá dando check','Toque em “Estou no mercado” e marque o que já pegou.',`
+  <div class="card" style="margin:0 0 6px"><div style="display:flex;justify-content:space-between"><b>3 de 5 no carrinho</b><b style="color:var(--ok)">60%</b></div><div class="mkprog"><i style="width:60%"></i></div></div>
+  ${row('☕','Café','',0)}${row('🍞','Pão','',0)}${row('🍌','Banana','',1)}${row('🍚','Arroz 5 kg','',1)}${row('🥛','Leite','2',1)}`)}
+ ${step(4,'Registre a compra','Foto da nota, quanto deu e como pagou. Entra sozinho nos gastos do mês.',`
+  <div class="mkphoto" style="cursor:default"><span style="font-size:30px">🧾</span><div><b>Foto da nota ✓</b><span>Li a nota: R$ 187,45</span></div></div>
+  <div class="ent" style="margin-top:8px"><span class="ic" style="background:#7DD3FC22">💰</span><div><b>R$ 187,45</b><span>Supermercado Bom</span></div></div>
+  <div class="pers" style="margin:8px 0 0"><button>Débito</button><button class="on">Crédito</button><button>Pix</button><button>Dinheiro</button><button>Vale-alimentação</button></div>
+  <div class="exsay">✅ Compra salva · já está no <b>Dia a Dia</b> do mês. O que você não pegou continua na lista.</div>`)}
+ ${step(5,'Veja o extrato','Abre na última compra. Também por semana, mês ou datas — e dá pra compartilhar ou salvar em PDF.',`
+  <div class="pers" style="margin:0 0 10px"><button class="on">Última compra</button><button>Semana</button><button>Mês</button><button>📅 Datas</button></div>
+  <div class="rc" style="margin:0;padding:16px"><div class="c bd" style="font-size:15px">EXTRATO DO MERCADO</div><div class="c dm" style="font-size:12px">Última compra · 27/12/2026</div><div class="sep"></div>
+  <div class="rl"><span class="l">🛒 Supermercado Bom<span class="sb">18:42 · Crédito</span></span><span class="r">R$ 187,45</span></div><div class="sep"></div>
+  <div class="rl bd" style="font-size:17px"><span class="l">TOTAL</span><span class="r">R$ 187,45</span></div></div>
+  <div class="exacts" style="margin-top:10px"><button class="pri">📤 Compartilhar</button><button>🖨️ Salvar PDF</button></div>`)}
+ <div class="extry"><div style="font-size:40px">🛒</div><b>Quer testar?</b><span>Abra um exemplo de verdade: monte a lista, dê check no mercado e registre a compra. Nada fica salvo.</span><button class="bigbtn" onclick="openMkDemo()">▶️ Testar agora</button></div>
+ </div>`}
+function openMkDemo(){
+ const t=Date.now();MKDEMO={list:[['Banana',''],['Arroz 5 kg',''],['Leite','2'],['Café',''],['Pão',''],['Detergente','']].map(([n,q],i)=>({id:uid(),n,q,ic:mkIcon(n),at:t-(6-i)*47*60e3,done:i<3})),used:{}};
+ DEMO={id:'demo',demo:true,type:'dia',name:'Exemplo · Mercado',entries:[{id:uid(),what:'Mercado · Atacadão',cat:'mercado',value:264.10,pay:'Débito',date:(()=>{const d=new Date();d.setDate(d.getDate()-6);return iso(d)})(),t:'10:15',mk:1,place:'Atacadão',items:['Carne moída','Feijão','Óleo']}],bills:[],chat:[],budget:{},setup:null};
+ view={p:null,mkt:true,mkdemo:true,mtab:'shop'};render();window.scrollTo(0,0)}
+function mkExitDemo(){MKDEMO=null;DEMO=null;openMercado('lista')}
+
+const MKI=[[/banana/,'🍌'],[/arroz/,'🍚'],[/feij/,'🫘'],[/leite/,'🥛'],[/cafe/,'☕'],[/papel/,'🧻'],[/ovo/,'🥚'],[/deterg|sabao|amaciante|limpa|desinf|agua sanit/,'🧼'],[/pao|paes/,'🍞'],[/queijo/,'🧀'],[/tomate/,'🍅'],[/batata/,'🥔'],[/cebola|alho/,'🧅'],[/manteiga|margarina/,'🧈'],[/frango|coxa|peito/,'🍗'],[/carne|bife|picanha|patinho|alcatra|linguica/,'🥩'],[/peixe|tilapia|sardinha|atum/,'🐟'],[/refri|coca|guarana/,'🥤'],[/cerveja|serveja/,'🍺'],[/suco/,'🧃'],[/agua/,'💧'],[/iogurte/,'🥛'],[/maca|laranja|uva|mamao|melancia|fruta|limao|abacaxi|manga|morango/,'🍎'],[/alface|verdura|couve|brocolis|cenoura|legume/,'🥬'],[/macarrao|massa/,'🍝'],[/oleo|azeite/,'🫒'],[/acucar|sal\b/,'🧂'],[/shampoo|sabonete|pasta de dente|creme dental|desodorante/,'🧴'],[/biscoito|bolacha|chocolate|doce/,'🍪'],[/racao/,'🐾'],[/fralda/,'👶']];
+const mkIcon=n=>{const t=norm(n);for(const [r,i] of MKI)if(r.test(t))return i;return '🛒'};
+const MKCOMMON=['Pão','Leite','Ovos','Arroz','Feijão','Café','Banana','Tomate','Queijo','Frango','Papel higiênico','Detergente'];
+const MKPAY=['Débito','Crédito','Pix','Dinheiro','Vale-alimentação'];
+const MK=()=>{if(view.mkdemo&&MKDEMO)return MKDEMO;S.mkt=S.mkt||{list:[],used:{}};S.mkt.list=S.mkt.list||[];S.mkt.used=S.mkt.used||{};return S.mkt};
+const mkCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function mkParse(txt){
+ const NUMW={um:1,uma:1,dois:2,duas:2,tres:3,'três':3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,doze:12,duzia:12,'dúzia':12};
+ return txt.replace(/\b(preciso|comprar|compra|pegar|colocar|coloca|adicionar|adiciona|anota|anotar|lembrar de|lembra de|na lista|tamb[eé]m)\b/gi,' ')
+  .split(/\s*(?:,|;|\n|\+|\s+e\s+|\s+mais\s+)\s*/i).map(s=>s.trim().replace(/^(de|do|da|o|a|os|as|um|uma)\s+/i,'').replace(/[.!?]+$/,'').trim()).filter(s=>s.length>1)
+  .map(s=>{let q='',n=s;const m=s.match(/^(\d+|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|doze|d[uú]zia)\s+(?:de\s+)?(.+)$/i);
+   if(m&&!/^(kg|g|l|litros?|quilos?)\b/i.test(m[2])){const k=m[1].toLowerCase();q=String(/^\d+$/.test(k)?+k:NUMW[k]||k);n=m[2];if(+q>1&&!/\s/.test(n.trim())&&/[aeiou]s$/i.test(n.trim()))n=n.trim().slice(0,-1)}
+   return {n:mkCap(n.trim()),q}});
+}
+function mkAdd(txt,quiet){
+ const m=MK(),its=mkParse(txt);if(!its.length)return 0;
+ for(const it of its){const ex=m.list.find(x=>!x.done&&norm(x.n)===norm(it.n));if(ex){if(it.q)ex.q=it.q;continue}
+  m.list.push({id:uid(),n:it.n,q:it.q,ic:mkIcon(it.n),at:Date.now(),done:false});m.used[it.n]=(m.used[it.n]||0)+1}
+ save();if(!quiet)toast('🛒 '+(its.length===1?its[0].n+' na lista':its.length+' produtos na lista'));return its.length}
+function mkToggle(id){const x=MK().list.find(i=>i.id===id);if(!x)return;x.done=!x.done;save();view.keepScroll=window.scrollY;render()}
+function mkDel(id){const m=MK();m.list=m.list.filter(i=>i.id!==id);save();view.keepScroll=window.scrollY;render()}
+function mkClearDone(){const m=MK();m.list=m.list.filter(i=>!i.done);save();render()}
+function openMercado(tab){view={p:null,mkt:true,mtab:tab||'lista'};render()}
+function mkSend(){const i=$('#q'),t=i.value.trim();if(!t)return;i.value='';const sd=document.querySelector('.comp .send');if(sd)sd.classList.remove('review');
+ if(view.mtab!=='lista'&&view.mtab!=='shop')view.mtab='lista';
+ const v=t.match(/^(?:mercado|supermercado|compra)\s+(?:de\s+)?(?:r\$\s*)?(\d[\d.,]*)/i);
+ if(v){mkReg({value:toNum(v[1]),pay:(MKPAY.find(p=>norm(t).includes(norm(p)))||null)});return}
+ mkAdd(t);render()}
+function mkItemRow(x,shop){
+ return `<div class="mkit ${x.done?'done':''}"><button class="mkck ${x.done?'on':''}" onclick="mkToggle('${x.id}')">${x.done?'✓':''}</button><span class="mkn" onclick="mkToggle('${x.id}')">${x.ic} ${esc(x.n)}${x.q?` <small>(${esc(x.q)})</small>`:''}</span>${shop?'':`<span class="mkq">${dayAgo(x.at)}</span>`}<button class="mkx" onclick="mkDel('${x.id}')" title="Tirar">✕</button></div>`}
+function dayAgo(ms){const d=new Date(ms),t=new Date();const hm=d.toTimeString().slice(0,5);if(Date.now()-ms<60e3)return 'agora';if(d.toDateString()===t.toDateString())return 'hoje '+hm;const y=new Date(t);y.setDate(t.getDate()-1);if(d.toDateString()===y.toDateString())return 'ontem '+hm;return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}
+function mkList(){const m=MK(),open=m.list.filter(x=>!x.done),done=m.list.filter(x=>x.done);
+ return `${view.mkdemo?'':`<button class="exbtn" style="margin:0 0 10px" onclick="openMkEx()"><span style="font-size:22px">👀</span><div><b>Exemplos</b><span>Entre e veja como funciona: lista, check no mercado, registrar a compra e extrato</span></div><span style="margin-left:auto;color:var(--y);font-size:20px">›</span></button>`}${m.list.length?'':`<div class="card" style="padding:14px"><b>📝 Monte sua lista do mercado</b><div class="sm" style="margin-top:4px">Lembrou de algo durante o dia? Fale 🎤 ou escreva aqui embaixo. Pode mandar vários de uma vez: <b>“banana, arroz e 2 leites”</b></div></div>`}
+ ${open.length?`<h3 class="mkh">Para comprar · ${open.length}</h3>${open.map(x=>mkItemRow(x)).join('')}`:''}
+ <button class="mkadd" onclick="mkAddSheet()"><i>+</i>Adicionar produto</button>
+ ${open.length?`<button class="bigbtn" style="margin-top:4px" onclick="view.mtab='shop';render();window.scrollTo(0,0)">🛒 Estou no mercado</button>`:''}
+ ${done.length?`<h3 class="mkh" style="color:var(--ok)">✓ Já peguei · ${done.length}</h3>${done.map(x=>mkItemRow(x)).join('')}<button class="lnk" onclick="mkClearDone()">Limpar os que já peguei</button>`:''}
+ <button class="btn2" style="width:100%;margin-top:14px;display:flex;align-items:center;gap:10px" onclick="mkReg()"><span style="font-size:22px">🧾</span><span><b>Registrar uma compra</b><span>Sem lista: só o valor, como pagou e a foto da nota</span></span></button>`}
+function mkShop(){const m=MK(),open=m.list.filter(x=>!x.done),done=m.list.filter(x=>x.done),tot=m.list.length,pc=tot?Math.round(done.length/tot*100):0;
+ return `<div class="card"><div style="display:flex;justify-content:space-between"><b>${done.length} de ${tot} no carrinho</b><b style="color:var(--ok)">${pc}%</b></div><div class="mkprog"><i style="width:${pc}%"></i></div></div>
+ ${open.length?`<h3 class="mkh">Falta pegar · ${open.length}</h3>${open.map(x=>mkItemRow(x,1)).join('')}`:`<div class="card" style="text-align:center;color:var(--ok)"><b>🎉 Pegou tudo da lista!</b></div>`}
+ ${done.length?`<h3 class="mkh" style="color:var(--ok)">✓ No carrinho · ${done.length}</h3>${done.map(x=>mkItemRow(x,1)).join('')}`:''}
+ <button class="mkadd" onclick="mkAddSheet()"><i>+</i>Adicionar mais produtos</button>
+ <button class="bigbtn" onclick="mkReg()">✅ Terminei — registrar a compra</button>`}
+function mkAddSheet(){const m=MK();
+ const top=Object.entries(m.used).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const sug=[...new Set([...top,...MKCOMMON])].filter(n=>!m.list.some(x=>!x.done&&norm(x.n)===norm(n))).slice(0,12);
+ sheet(`<h2>+ Adicionar produtos</h2><p class="s">Escreva ou fale 🎤 — um ou vários de uma vez</p>
+ <div class="mkin"><input id="mk_in" placeholder="Ex.: queijo, 2 iogurtes e pão" autocomplete="off" enterkeyhint="done"><button class="mic" id="mic" onclick="mkMic()">🎤</button></div>
+ ${sug.length?`<div class="sm" style="margin:12px 0 6px;font-weight:700;color:var(--ink)">Mais usados — toque para pôr na lista</div><div class="pers" style="margin:0">${sug.map(n=>`<button onclick="mkAdd(this.dataset.n,1);this.classList.add('on');this.textContent='✓ '+this.dataset.n" data-n="${esc(n)}">+ ${mkIcon(n)} ${esc(n)}</button>`).join('')}</div>`:''}
+ <button class="bigbtn" style="margin-top:16px" onclick="const v=$('#mk_in').value.trim();if(v)mkAdd(v);closeSheet();render()">Pronto</button>`);
+ const i=$('#mk_in');setTimeout(()=>i&&i.focus(),50);i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=i.value.trim();if(v){mkAdd(v);i.value='';toast('🛒 Coloquei na lista. Pode mandar mais ou tocar em Pronto.')}}})}
+function mkMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,i=$('#mk_in');if(!SR){i.focus();toast('Toque no 🎤 do teclado do celular para ditar');return}
+ const r=new SR();r.lang='pt-BR';r.interimResults=true;const b=$('#mic');b.classList.add('on');
+ r.onresult=e=>{i.value=[...e.results].map(x=>x[0].transcript).join(' ')};r.onerror=()=>{};r.onend=()=>{b.classList.remove('on');i.focus();if(i.value.trim())toast('🎤 Confira o que eu entendi e toque em Pronto')};r.start()}
+function mkDiaProject(){
+ const now=new Date(),mes=MO[now.getMonth()],mesN=mes[0].toUpperCase()+mes.slice(1)+' '+now.getFullYear();
+ const dias=S.projects.filter(p=>p.type==='dia');
+ let p=dias.find(x=>norm(x.name).includes(norm(mesN)))||dias.sort((a,b)=>(b.created||'').localeCompare(a.created||''))[0];
+ if(!p){p={id:uid(),type:'dia',name:'Dia a dia · '+mesN,entries:[],bills:[],chat:[],budget:{},pay:'Crédito',start:today(),created:new Date().toISOString(),setup:null};S.projects.push(p)}
+ return p}
+let MKD=null;
+function mkReg(pre){const m=MK(),got=m.list.filter(x=>x.done),miss=m.list.filter(x=>!x.done);
+ MKD=Object.assign({value:null,pay:null,place:'',img:null,items:got.map(x=>x.n)},MKD&&MKD.keep?MKD:{},pre||{});MKD.keep=false;
+ const pay=MKD.pay||'Crédito';
+ sheet(`<h2>🧾 Registrar compra</h2><p class="s">Entra sozinho nos gastos do mês (Dia a Dia)</p>
+ <label class="mkphoto">${MKD.img?`<img src="${MKD.img}">`:'<span style="font-size:30px">📷</span>'}<div><b>${MKD.img?'Foto da nota ✓':'Foto da nota'}</b><span>${MKD.img?'Toque para tirar outra':'Tire foto que eu leio o valor (opcional)'}</span></div><input type="file" accept="image/*" capture="environment" hidden onchange="mkPhoto(this)"></label>
+ <label class="f"><span>💰 Quanto deu (R$)</span><input id="mk_v" type="text" inputmode="decimal" placeholder="Ex.: 187,45" value="${MKD.value!=null?MKD.value:''}"></label>
+ <div class="sm" style="font-weight:700;color:var(--ink);margin:12px 0 6px">💳 Como pagou</div>
+ <div class="pers" style="margin:0" id="mk_pay">${MKPAY.map(p=>`<button class="${p===pay?'on':''}" onclick="document.querySelectorAll('#mk_pay button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${p}</button>`).join('')}</div>
+ <label class="f"><span>🏪 Onde (opcional)</span><input id="mk_pl" placeholder="Ex.: Supermercado Bom" value="${esc(MKD.place||'')}"></label>
+ ${MKD.items.length?`<div class="sm" style="margin-top:10px">🛒 Itens da lista nesta compra: ${esc(MKD.items.join(', '))}</div>`:''}
+ ${miss.length&&got.length?`<div class="sm" style="margin-top:6px">📝 ${miss.length} ${miss.length===1?'item que não pegou continua':'itens que não pegou continuam'} na lista para a próxima vez.</div>`:''}
+ <button class="bigbtn" style="margin-top:14px" onclick="mkSave()">💾 Salvar compra</button>
+ <div class="sm" style="text-align:center;margin-top:8px">Também dá pra só falar: “mercado 187,45 no crédito”</div>`)}
+async function mkPhoto(inp){const f=inp.files[0];inp.value='';if(!f)return;
+ MKD.value=+($('#mk_v').value||0)||MKD.value;MKD.place=$('#mk_pl').value;const on=document.querySelector('#mk_pay .on');if(on)MKD.pay=on.textContent;
+ let img;try{img=await loadImg(f)}catch(e){toast('Não consegui abrir a foto');return}
+ MKD.img=scaled(img,700).toDataURL('image/jpeg',.6);MKD.keep=true;mkReg();toast('🔎 Lendo a nota…');
+ let txt='';try{await loadTess();const r=await Tesseract.recognize(scaled(img,1800,true),'por');txt=r.data.text||''}catch(e){}
+ if(!txt){toast('Não consegui ler a nota agora. Preencha o valor.');return}
+ const r=readReceipt(txt);if(r.value!=null)MKD.value=r.value;
+ const first=txt.split('\n').map(x=>x.trim()).find(x=>/[A-Za-zÀ-ú]{3}/.test(x)&&x.length>=3);if(first&&!MKD.place)MKD.place=first.replace(/[^\wÀ-ú &'.-]/g,'').trim().slice(0,32).toLowerCase().replace(/(^|\s)\S/g,z=>z.toUpperCase());
+ if(!$('#mk_v'))return;MKD.keep=true;mkReg();toast(r.value!=null?'🧾 Li a nota: '+brl(r.value)+'. Confere e salva.':'Não achei o total na nota. Preencha o valor.')}
+function mkSave(){const v=toNum(String($('#mk_v').value||''));if(!(v>0)){toast('Coloque quanto deu a compra');return}
+ const on=document.querySelector('#mk_pay .on'),pay=on?on.textContent:'Crédito',place=$('#mk_pl').value.trim();
+ const p=view.mkdemo&&DEMO?DEMO:mkDiaProject();const e={id:uid(),what:place?'Mercado · '+place:'Mercado',cat:'mercado',value:v,pay,date:today(),t:nowT(),mk:1,place,items:MKD.items.slice(0,60)};if(MKD.img)e.img=MKD.img;
+ p.entries.push(e);if(!p.demo)say(p,{from:'bot',entry:e.id,line:'🛒 Compra do mercado registrada'});
+ const m=MK();m.list=m.list.filter(x=>!x.done);MKD=null;save();closeSheet();view={p:null,mkt:true,mkdemo:view.mkdemo,mtab:'compras'};render();toast(view.mkdemo?'✅ Compra salva no exemplo (no app de verdade ela entra nos gastos do mês)':'✅ Compra salva: '+brl(v)+' · já está nos gastos do mês')}
+const mkBuys=()=>{const r=[];for(const p of (view.mkdemo&&DEMO?[DEMO]:S.projects))for(const e of p.entries)if(e.cat==='mercado'&&!e.pending)r.push(Object.assign({pid:p.id},e));return r.sort((a,b)=>(b.date+(b.t||'')).localeCompare(a.date+(a.t||'')))};
+function mkBuysView(){const B=mkBuys(),mes=today().slice(0,7),tm=B.filter(e=>e.date.slice(0,7)===mes);
+ return `<div class="hero"><small>Mercado neste mês</small><div class="big">${brl(tm.reduce((s,e)=>s+e.value,0))}</div><div class="line">${tm.length} ${tm.length===1?'compra':'compras'}${tm.length?' · média '+brl(tm.reduce((s,e)=>s+e.value,0)/tm.length):''}</div></div>
+ ${B.length?B.map(e=>`<button class="rcard" style="width:100%;text-align:left;color:inherit" onclick="${view.mkdemo?'':`mkBuy('${e.pid}','${e.id}')`}"><span class="ric">🛒</span><div style="min-width:0;flex:1"><b>${esc(e.place||'Mercado')}</b><span>${dayLabel(e.date)} · ${e.t||''} · ${esc(e.pay||'')}${e.items&&e.items.length?' · '+e.items.length+' itens':''}${e.img?' · 📷':''}</span></div><div class="rleft"><b>${brl(e.value)}</b></div></button>`).join(''):`<div class="sm" style="text-align:center;margin:24px 0">Nenhuma compra registrada ainda.</div>`}
+ <button class="mkadd" onclick="mkReg()"><i>+</i>Registrar compra</button>`}
+function mkBuy(pid,id){const p=S.projects.find(x=>x.id===pid),e=p&&p.entries.find(x=>x.id===id);if(!e)return;
+ sheet(`<h2>🛒 ${esc(e.place||'Mercado')}</h2><p class="s">${dayLabel(e.date)} às ${e.t||''} · ${esc(e.pay||'')}</p><div class="big" style="font-size:30px;font-weight:800;margin:4px 0 10px">${brl(e.value)}</div>
+ ${e.items&&e.items.length?`<div class="sm">${e.items.map(n=>mkIcon(n)+' '+esc(n)).join('<br>')}</div>`:''}
+ ${e.img?`<img src="${e.img}" style="width:100%;border-radius:12px;margin-top:12px">`:''}
+ <div class="two" style="margin-top:14px"><button class="btn2" onclick="closeSheet();openEx('all','ultima',{mk:1,only:'${e.id}'})">🧾 Extrato</button><button class="btn2" style="color:var(--bad)" onclick="if(confirm('Apagar esta compra?')){const p=S.projects.find(x=>x.id==='${pid}');p.entries=p.entries.filter(x=>x.id!=='${id}');save();closeSheet();render()}">Apagar</button></div>`)}
+function mercadoView(){if(view.mkex)return mkExView();const tab=view.mtab||'lista',m=MK(),n=m.list.filter(x=>!x.done).length,dm=view.mkdemo;
+ const shop=tab==='shop';
+ return `<div class="bar"><button class="back" onclick="${shop?"view.mtab='lista';render()":dm?'mkExitDemo()':'view={p:null};render()'}">‹</button><div class="tt"><b>🛒 ${shop?'No mercado':'Mercado'}</b><span>${dm?'Exemplo · ':''}${shop?'Toque para marcar o que já pegou':'Lista, compras e extrato'}</span></div>${dm||shop?'':'<button class="more" onclick="openMkEx()" title="Exemplos">👀</button>'}</div>
+ ${dm?`<div class="demobar">👀 <b>Exemplo</b> — pode testar à vontade, nada fica salvo.<button onclick="mkExitDemo()">Criar o meu</button></div>`:''}
+ <div class="pw">${shop?'':`<div class="tabs"><button class="${tab==='lista'?'on':''}" onclick="view.mtab='lista';render()">📝 Lista${n?' · '+n:''}</button><button class="${tab==='compras'?'on':''}" onclick="view.mtab='compras';render()">🧾 Compras</button><button onclick="openEx('all','ultima',{mk:1,mkdemo:view.mkdemo?1:0})">📊 Extrato</button></div>`}
+ ${shop?mkShop():tab==='compras'?mkBuysView():mkList()}</div>
+ ${tab==='compras'?'':`<div class="comp"><div class="in"><input id="q" placeholder="${shop?'Viu algo? Ex.: queijo':'Ex.: banana, arroz e 2 leites'}" autocomplete="off" enterkeyhint="send"><button class="mic" id="mic" onclick="mic()">🎤</button><button class="send" onclick="send()">➤</button></div><div class="hint">Escreva ou fale 🎤 o que precisa comprar</div></div>`}`}
 /* ---------- folhas (modais) ---------- */
 function sheet(html){
  closeSheet();const m=document.createElement('div');m.className='mask';m.id='mask';

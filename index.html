@@ -1458,9 +1458,9 @@ function mkParse(txt){
   .map(s=>{let q='',n=s;const m=s.match(/^(\d+|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|doze|d[uú]zia)\s+(?:de\s+)?(.+)$/i);
    if(m&&!/^(kg|g|l|litros?|quilos?)\b/i.test(m[2])){const k=m[1].toLowerCase();q=String(/^\d+$/.test(k)?+k:NUMW[k]||k);n=m[2];if(+q>1&&!/\s/.test(n.trim())&&/[aeiou]s$/i.test(n.trim()))n=n.trim().slice(0,-1)}
    let pr=null;const pm=n.match(/(?:\s+(?:-\s*)?(?:por|a|custa|de)\s+|\s*-\s*|\s+|(?=r\$))(?:r\$\s*)?(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:reais|real|r\$)?(?:\s*(?:e\s+)?(\d{1,2})\s*centavos)?\s*$/i);
-   if(pm&&(/r\$|reais|real|centavos|[.,]\d/i.test(pm[0]))&&pm.index>0){pr=toNum(pm[1])+(pm[2]?+pm[2]/100:0);n=n.slice(0,pm.index)}
+   if(pm&&(/r\$|reais|real|centavos|[.,]\d|\b(por|custa|a)\s/i.test(pm[0]))&&pm.index>0){pr=toNum(pm[1])+(pm[2]?+pm[2]/100:0);n=n.slice(0,pm.index)}
    if(+q>1&&!/\s/.test(n.trim())&&/[aeiou]s$/i.test(n.trim()))n=n.trim().slice(0,-1);
-   return {n:mkCap(n.trim()),q,pr}});
+   return {n:mkCap(n.trim()),q,pr}}).reduce((a,it)=>{const po=it.n.match(/^(?:r\$\s*)?(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:reais|real)?$/i);if(po&&a.length&&a[a.length-1].pr==null&&/r\$|reais|real|[.,]/i.test(it.n)){a[a.length-1].pr=toNum(po[1]);return a}a.push(it);return a},[]);
 }
 function mkAdd(txt,quiet){
  const m=MK(),its=mkParse(txt);if(!its.length)return 0;
@@ -1478,7 +1478,7 @@ function mkSend(){const i=$('#q'),t=i.value.trim();if(!t)return;i.value='';const
  mkAdd(t);render()}
 function mkItemRow(x,shop){const q=+x.q||1;
  return `<div class="mkit ${x.done?'done':''}"><button class="mkck ${x.done?'on':''}" onclick="mkToggle('${x.id}')">${x.done?'✓':''}</button><div class="mkb2"><span class="mkn" onclick="mkToggle('${x.id}')">${x.ic} ${esc(x.n)}</span>
- ${q<=1&&x.pr==null?`<div class="mkrow2"><button class="mkpb mkopt" onclick="mkPrice('${x.id}')">+ unidades / preço</button>${shop?'':`<span class="mkq">${dayAgo(x.at)}</span>`}</div>`:`<div class="mkrow2"><span class="mkst"><button onclick="mkQty('${x.id}',-1)" ${q<=1?'disabled':''}>−</button><b>${q}</b><button onclick="mkQty('${x.id}',1)">+</button></span>
+ ${false?`<div class="mkrow2"><button class="mkpb mkopt" onclick="mkPrice('${x.id}')">+ unidades / preço</button>${shop?'':`<span class="mkq">${dayAgo(x.at)}</span>`}</div>`:`<div class="mkrow2"><span class="mkst"><button onclick="mkQty('${x.id}',-1)" ${q<=1?'disabled':''}>−</button><b>${q}</b><button onclick="mkQty('${x.id}',1)">+</button></span>
  <button class="mkpb" onclick="mkPrice('${x.id}')">${x.pr!=null?`${q>1?brl(x.pr)+' cada · ':''}<b>${brl(x.pr*q)}</b>`:'+ preço'}</button>${shop?'':`<span class="mkq">${dayAgo(x.at)}</span>`}</div>`}</div><button class="mkx" onclick="mkDel('${x.id}')" title="Tirar">✕</button></div>`}
 function mkQty(id,d){const x=MK().list.find(i=>i.id===id);if(!x)return;x.q=String(Math.max(1,(+x.q||1)+d));save();view.keepScroll=window.scrollY;render()}
 function mkPrice(id){const x=MK().list.find(i=>i.id===id);if(!x)return;
